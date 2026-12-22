@@ -1,6 +1,7 @@
 
 import Navbar from "@/components/Navbar";
 import HomeBanner from "@/components/HomeBanner";
+import Introduction from "@/components/Introduction";
 import Footer from "@/components/Footer";
 
 const packages = [
@@ -38,24 +39,7 @@ const Home = () => {
       <main>
         <HomeBanner />
 
-        {/* Introduction */}
-        <section className="intro-section" id="about">
-          <div className="container intro-content">
-            <p className="section-label">THE ART OF HOSPITALITY</p>
-
-            <h2>
-              Creating Moments
-              <br />
-              <span>Worth Remembering.</span>
-            </h2>
-
-            <p>
-              At CaterPro, we believe great food brings people together.
-              Our team combines culinary creativity, fresh ingredients
-              and thoughtful service to make every event extraordinary.
-            </p>
-          </div>
-        </section>
+        <Introduction />
 
         {/* Catering Packages */}
         <section className="packages-section" id="packages">
@@ -80,7 +64,6 @@ const Home = () => {
 
                   <div className="package-info">
                     <h3>{item.name}</h3>
-
                     <p>{item.description}</p>
 
                     <div className="package-bottom">
@@ -109,25 +92,19 @@ const Home = () => {
               <div>
                 <span className="why-number">01</span>
                 <h3>Exceptional Quality</h3>
-                <p>
-                  Fresh ingredients and carefully crafted menus.
-                </p>
+                <p>Fresh ingredients and carefully crafted menus.</p>
               </div>
 
               <div>
                 <span className="why-number">02</span>
                 <h3>Professional Team</h3>
-                <p>
-                  Dedicated people who care about every detail.
-                </p>
+                <p>Dedicated people who care about every detail.</p>
               </div>
 
               <div>
                 <span className="why-number">03</span>
                 <h3>Personalized Service</h3>
-                <p>
-                  Experiences designed around your celebration.
-                </p>
+                <p>Experiences designed around your celebration.</p>
               </div>
             </div>
           </div>
