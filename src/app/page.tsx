@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import HomeBanner from "@/components/HomeBanner";
 import Introduction from "@/components/Introduction";
 import FeaturedPackages from "@/components/FeaturedPackages";
+import WhyChooseUs from "@/components/WhyChooseUs";
 import Footer from "@/components/Footer";
 
 const Home = () => {
@@ -14,39 +15,7 @@ const Home = () => {
         <HomeBanner />
         <Introduction />
         <FeaturedPackages />
-
-        {/* Why Choose CaterPro */}
-        <section className="why-section">
-          <div className="container why-content">
-            <p className="section-label">WHY CATERPRO</p>
-
-            <h2>
-              More Than Food.
-              <br />
-              <span>An Experience.</span>
-            </h2>
-
-            <div className="why-grid">
-              <div>
-                <span className="why-number">01</span>
-                <h3>Exceptional Quality</h3>
-                <p>Fresh ingredients and carefully crafted menus.</p>
-              </div>
-
-              <div>
-                <span className="why-number">02</span>
-                <h3>Professional Team</h3>
-                <p>Dedicated people who care about every detail.</p>
-              </div>
-
-              <div>
-                <span className="why-number">03</span>
-                <h3>Personalized Service</h3>
-                <p>Experiences designed around your celebration.</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <WhyChooseUs />
 
         {/* Booking CTA */}
         <section className="booking-section" id="contact">
