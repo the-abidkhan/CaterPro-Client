@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 
 const packages = [
   {
+    id: "wedding",
     name: "Wedding Catering",
     category: "WEDDINGS",
     description:
@@ -13,6 +14,7 @@ const packages = [
       "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900",
   },
   {
+    id: "corporate",
     name: "Corporate Events",
     category: "CORPORATE",
     description:
@@ -22,6 +24,7 @@ const packages = [
       "https://images.unsplash.com/photo-1511578314322-379afb476865?w=900",
   },
   {
+    id: "private",
     name: "Private Celebrations",
     category: "CELEBRATIONS",
     description:
@@ -31,6 +34,7 @@ const packages = [
       "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900",
   },
   {
+    id: "birthday",
     name: "Birthday Parties",
     category: "PARTIES",
     description:
@@ -40,6 +44,7 @@ const packages = [
       "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900",
   },
   {
+    id: "outdoor",
     name: "Outdoor Catering",
     category: "OUTDOOR",
     description:
@@ -49,6 +54,7 @@ const packages = [
       "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900",
   },
   {
+    id: "social",
     name: "Social Gatherings",
     category: "GATHERINGS",
     description:
@@ -80,7 +86,7 @@ const PackagesPage = () => {
 
             <div className="package-grid">
               {packages.map((item) => (
-                <article className="package-card" key={item.name}>
+                <article className="package-card" key={item.id}>
                   <div className="package-image">
                     <img src={item.image} alt={item.name} />
                   </div>
@@ -96,7 +102,9 @@ const PackagesPage = () => {
 
                     <div className="package-bottom">
                       <span>From {item.price} / guest</span>
-                      <a href="/contact">Enquire →</a>
+                      <a href={`/packages/${item.id}`}>
+                        View Details →
+                      </a>
                     </div>
                   </div>
                 </article>
