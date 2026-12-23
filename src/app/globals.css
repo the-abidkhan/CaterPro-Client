@@ -39,6 +39,7 @@ button {
   margin: 0 auto;
 }
 
+
 /* Navbar */
 
 .navbar {
@@ -63,39 +64,86 @@ button {
   font-weight: bold;
   color: var(--primary);
   letter-spacing: -1px;
+  transition: color 0.3s ease;
 }
 
 .logo span {
   color: var(--gold);
 }
 
+/* Navigation Links */
+
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 38px;
+  gap: 10px;
 }
 
-.nav-links a {
+.nav-links .nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 19px;
+  border-radius: 30px;
   font-size: 14px;
+  font-weight: 500;
   color: #555;
-  transition: color 0.3s;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 0.35s ease,
+    transform 0.35s ease;
 }
 
-.nav-links a:hover {
-  color: var(--gold);
+/* Sliding Bubble Animation */
+
+.nav-links .nav-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--primary);
+  border-radius: 30px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.nav-links .nav-link:hover::before,
+.nav-links .nav-link.active::before {
+  transform: scaleX(1);
+}
+
+.nav-links .nav-link:hover,
+.nav-links .nav-link.active {
+  color: white;
+}
+
+.nav-links .nav-link:hover {
+  transform: translateY(-2px);
+}
+
+/* Book Event Button */
 
 .nav-button {
+  display: inline-block;
   background: var(--primary);
   color: white;
   padding: 14px 23px;
   font-size: 13px;
-  transition: background 0.3s;
+  font-weight: 500;
+  border-radius: 30px;
+  transition:
+    background 0.3s ease,
+    transform 0.3s ease;
 }
 
 .nav-button:hover {
   background: var(--gold);
+  transform: translateY(-2px);
 }
+
 
 /* Hero Section */
 

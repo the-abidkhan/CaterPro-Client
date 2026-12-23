@@ -1,22 +1,48 @@
 
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 const Navbar = () => {
+  const pathname = usePathname();
+
+  const navItems = [
+    { name: "Home", href: "/" },
+    { name: "Packages", href: "/packages" },
+    { name: "About Us", href: "/about" },
+    { name: "Contact", href: "/contact" },
+  ];
+
   return (
     <header className="navbar">
       <div className="container nav-content">
-        <a href="/" className="logo">
+        <Link href="/" className="logo">
           Cater<span>Pro.</span>
-        </a>
+        </Link>
 
         <nav className="nav-links">
-          <a href="/">Home</a>
-          <a href="/packages">Packages</a>
-          <a href="/about">About Us</a>
-          <a href="/contact">Contact</a>
+          {navItems.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`nav-link ${isActive ? "active" : ""}`}
+              >
+                {item.name}
+              </Link>
+            );
+          })}
         </nav>
 
-        <a href="/packages" className="nav-button">
+        <Link href="/packages" className="nav-button">
           Book an Event
-        </a>
+        </Link>
       </div>
     </header>
   );
