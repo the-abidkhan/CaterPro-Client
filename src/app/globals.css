@@ -907,6 +907,7 @@ button {
   }
 }
 
+
 /* Mobile Navigation */
 
 .mobile-nav-actions,
@@ -932,7 +933,21 @@ button {
   width: 100%;
   height: 2px;
   background: var(--primary);
-  transition: 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Hamburger to Close Animation */
+
+.menu-toggle.open span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle.open span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle.open span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 @media (max-width: 900px) {
@@ -947,15 +962,26 @@ button {
     width: 100%;
     padding: 20px;
     background: var(--background);
-    display: none;
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
     box-shadow: 0 12px 20px rgba(0, 0, 0, 0.08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-12px);
+    pointer-events: none;
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease,
+      visibility 0.3s ease;
   }
 
   .nav-content > .nav-links.menu-open {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
   }
 
   .nav-content > .nav-links .nav-link {
