@@ -40,9 +40,20 @@ const Navbar = () => {
           })}
         </nav>
 
-        <Link href="/packages" className="nav-button">
-          Book an Event
-        </Link>
+        <div className="nav-actions">
+          <Link
+            href="/login"
+            className={`nav-link ${
+              pathname.startsWith("/login") ? "active" : ""
+            }`}
+          >
+            Login
+          </Link>
+
+          <Link href="/packages" className="nav-button">
+            Book an Event
+          </Link>
+        </div>
       </div>
     </header>
   );

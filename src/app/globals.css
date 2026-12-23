@@ -40,6 +40,7 @@ button {
 }
 
 
+
 /* Navbar */
 
 .navbar {
@@ -56,6 +57,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
 }
 
 .logo {
@@ -65,6 +67,7 @@ button {
   color: var(--primary);
   letter-spacing: -1px;
   transition: color 0.3s ease;
+  flex-shrink: 0;
 }
 
 .logo span {
@@ -79,7 +82,8 @@ button {
   gap: 10px;
 }
 
-.nav-links .nav-link {
+.nav-links .nav-link,
+.nav-actions .nav-link {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -94,11 +98,13 @@ button {
   transition:
     color 0.35s ease,
     transform 0.35s ease;
+  white-space: nowrap;
 }
 
 /* Sliding Bubble Animation */
 
-.nav-links .nav-link::before {
+.nav-links .nav-link::before,
+.nav-actions .nav-link::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -111,17 +117,31 @@ button {
 }
 
 .nav-links .nav-link:hover::before,
-.nav-links .nav-link.active::before {
+.nav-links .nav-link.active::before,
+.nav-actions .nav-link:hover::before,
+.nav-actions .nav-link.active::before {
   transform: scaleX(1);
 }
 
 .nav-links .nav-link:hover,
-.nav-links .nav-link.active {
+.nav-links .nav-link.active,
+.nav-actions .nav-link:hover,
+.nav-actions .nav-link.active {
   color: white;
 }
 
-.nav-links .nav-link:hover {
+.nav-links .nav-link:hover,
+.nav-actions .nav-link:hover {
   transform: translateY(-2px);
+}
+
+/* Right Navigation Actions */
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 /* Book Event Button */
@@ -134,6 +154,7 @@ button {
   font-size: 13px;
   font-weight: 500;
   border-radius: 30px;
+  white-space: nowrap;
   transition:
     background 0.3s ease,
     transform 0.3s ease;
