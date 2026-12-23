@@ -1,16 +1,23 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import {
+  CustomerProfileData,
+  defaultCustomerProfile,
+  getStoredCustomerProfile,
+  saveCustomerProfile,
+} from "@/data/customerProfile";
 
 const CustomerProfile = () => {
-  const [profile, setProfile] = useState({
-    name: "Customer Name",
-    email: "customer@example.com",
-    phone: "01800000000",
-    location: "Narayanganj, Bangladesh",
-  });
+  const [profile, setProfile] = useState<CustomerProfileData>(
+    defaultCustomerProfile
+  );
+
+  useEffect(() => {
+    setProfile(getStoredCustomerProfile());
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -24,8 +31,8 @@ const CustomerProfile = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    toast.success("Profile preview updated!");
-    toast("Changes are not saved to the database yet.");
+    saveCustomerProfile(profile);
+    toast.success("Profile updated successfully!");
   };
 
   return (
@@ -40,11 +47,11 @@ const CustomerProfile = () => {
       <div className="customer-profile-card">
         <div className="profile-card-header">
           <div className="profile-large-avatar">
-            {profile.name.charAt(0).toUpperCase()}
+            {profile.name.trim().charAt(0).toUpperCase() || "C"}
           </div>
 
           <div>
-            <h3>{profile.name}</h3>
+            <h3>{profile.name || "Customer"}</h3>
             <p>Customer Account</p>
           </div>
         </div>
