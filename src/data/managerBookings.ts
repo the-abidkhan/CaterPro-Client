@@ -6,7 +6,7 @@ export type ManagerBooking = {
   package: string;
   date: string;
   guests: number;
-  status: "Pending" | "Confirmed" | "Rejected";
+  status: "Pending" | "Confirmed" | "Rejected" | "Cancelled";
   eventStatus?: "Confirmed" | "Preparation" | "In Progress" | "Completed";
 };
 
@@ -51,23 +51,18 @@ export const defaultBookings: ManagerBooking[] = [
 ];
 
 export const getStoredBookings = (): ManagerBooking[] => {
-  if (typeof window === "undefined") {
-    return defaultBookings;
-  }
+  if (typeof window === "undefined") return defaultBookings;
 
   try {
     const savedBookings = localStorage.getItem("caterpro_manager_bookings");
 
-    if (!savedBookings) {
-      return defaultBookings;
-    }
+    if (!savedBookings) return defaultBookings;
 
     return JSON.parse(savedBookings) as ManagerBooking[];
   } catch {
     return defaultBookings;
   }
 };
-
 
 export const saveBookings = (bookings: ManagerBooking[]) => {
   localStorage.setItem(
@@ -77,4 +72,3 @@ export const saveBookings = (bookings: ManagerBooking[]) => {
 
   window.dispatchEvent(new Event("caterpro-data-updated"));
 };
-

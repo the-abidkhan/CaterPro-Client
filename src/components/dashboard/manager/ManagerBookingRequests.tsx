@@ -14,8 +14,20 @@ const ManagerBookingRequests = () => {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    setBookings(getStoredBookings());
-    setIsLoaded(true);
+    const updateBookings = () => {
+      setBookings(getStoredBookings());
+      setIsLoaded(true);
+    };
+
+    updateBookings();
+
+    window.addEventListener("caterpro-data-updated", updateBookings);
+    window.addEventListener("storage", updateBookings);
+
+    return () => {
+      window.removeEventListener("caterpro-data-updated", updateBookings);
+      window.removeEventListener("storage", updateBookings);
+    };
   }, []);
 
   const handleBookingAction = (
@@ -23,8 +35,8 @@ const ManagerBookingRequests = () => {
     status: "Confirmed" | "Rejected"
   ) => {
     try {
-      const updatedBookings = bookings.map((booking) =>
-        booking.id === bookingId
+      const updatedBookings = getStoredBookings().map((booking) =>
+        booking.id === bookingId && booking.status === "Pending"
           ? {
               ...booking,
               status,
@@ -35,7 +47,6 @@ const ManagerBookingRequests = () => {
       );
 
       saveBookings(updatedBookings);
-      setBookings(updatedBookings);
 
       toast.success(
         status === "Confirmed"

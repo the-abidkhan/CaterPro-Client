@@ -2374,3 +2374,83 @@ button {
     width: 100%;
   }
 }
+
+/* Customer Booking Cancellation */
+
+.booking-cancel-button {
+  padding: 8px 14px;
+  border: 1px solid #dc2626;
+  border-radius: 6px;
+  background: transparent;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.booking-cancel-button:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.booking-no-action {
+  color: #94a3b8;
+}
+
+.booking-cancel-confirmation {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fffafa;
+}
+
+.booking-cancel-confirmation h3 {
+  margin-bottom: 8px;
+  color: #242424;
+  font-size: 18px;
+}
+
+.booking-cancel-confirmation p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.booking-cancel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.booking-keep-button,
+.booking-confirm-cancel-button {
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.booking-keep-button {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+}
+
+.booking-confirm-cancel-button {
+  border: 1px solid #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.booking-confirm-cancel-button:hover {
+  background: #b91c1c;
+}
+
+.booking-status.cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
