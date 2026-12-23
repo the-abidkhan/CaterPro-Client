@@ -68,9 +68,13 @@ export const getStoredBookings = (): ManagerBooking[] => {
   }
 };
 
+
 export const saveBookings = (bookings: ManagerBooking[]) => {
   localStorage.setItem(
     "caterpro_manager_bookings",
     JSON.stringify(bookings)
   );
+
+  window.dispatchEvent(new Event("caterpro-data-updated"));
 };
+

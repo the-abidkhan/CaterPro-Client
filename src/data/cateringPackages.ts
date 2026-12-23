@@ -65,6 +65,8 @@ export const getStoredPackages = (): CateringPackage[] => {
   }
 };
 
+
 export const savePackages = (packages: CateringPackage[]) => {
   localStorage.setItem("caterpro_packages", JSON.stringify(packages));
+  window.dispatchEvent(new Event("caterpro-data-updated"));
 };

@@ -1,31 +1,37 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  getStoredBookings,
+  ManagerBooking,
+} from "@/data/managerBookings";
+
 const ManagerRecentBookings = () => {
-  const bookings = [
-    {
-      id: "CP-2001",
-      customer: "Rahim Ahmed",
-      event: "Wedding Reception",
-      date: "January 15, 2027",
-      guests: 250,
-      status: "Pending",
-    },
-    {
-      id: "CP-2002",
-      customer: "Nusrat Jahan",
-      event: "Birthday Celebration",
-      date: "January 22, 2027",
-      guests: 80,
-      status: "Confirmed",
-    },
-    {
-      id: "CP-2003",
-      customer: "Tanvir Hasan",
-      event: "Corporate Meeting",
-      date: "February 05, 2027",
-      guests: 120,
-      status: "Completed",
-    },
-  ];
+  const [bookings, setBookings] = useState<ManagerBooking[]>([]);
+
+  useEffect(() => {
+    const updateBookings = () => {
+      const savedBookings = getStoredBookings();
+
+      const recentBookings = [...savedBookings]
+        .reverse()
+        .slice(0, 5);
+
+      setBookings(recentBookings);
+    };
+
+    updateBookings();
+
+window.addEventListener("caterpro-data-updated", updateBookings);
+window.addEventListener("storage", updateBookings);
+
+return () => {
+  window.removeEventListener("caterpro-data-updated", updateBookings);
+  window.removeEventListener("storage", updateBookings);
+};
+  }, []);
 
   return (
     <section className="recent-bookings-section">
@@ -34,6 +40,13 @@ const ManagerRecentBookings = () => {
           <h2>Recent Booking Requests</h2>
           <p>Latest booking activities from your customers.</p>
         </div>
+
+        <Link
+          href="/dashboard/manager/bookings"
+          className="manager-view-all-link"
+        >
+          View All
+        </Link>
       </div>
 
       <div className="recent-bookings-table-wrapper">
@@ -53,17 +66,30 @@ const ManagerRecentBookings = () => {
             {bookings.map((booking) => (
               <tr key={booking.id}>
                 <td>{booking.id}</td>
-                <td><strong>{booking.customer}</strong></td>
+
+                <td>
+                  <strong>{booking.customer}</strong>
+                </td>
+
                 <td>{booking.event}</td>
                 <td>{booking.date}</td>
                 <td>{booking.guests}</td>
+
                 <td>
-                  <span className={`booking-status ${booking.status.toLowerCase()}`}>
+                  <span
+                    className={`booking-status ${booking.status.toLowerCase()}`}
+                  >
                     {booking.status}
                   </span>
                 </td>
               </tr>
             ))}
+
+            {bookings.length === 0 && (
+              <tr>
+                <td colSpan={6}>No booking requests found.</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
