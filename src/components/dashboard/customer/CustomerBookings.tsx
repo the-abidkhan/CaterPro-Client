@@ -1,43 +1,55 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  getStoredBookings,
+  ManagerBooking,
+} from "@/data/managerBookings";
+import { getStoredPackages } from "@/data/cateringPackages";
+
 const CustomerBookings = () => {
-  const bookings = [
-    {
-      id: "CP-1001",
-      event: "Wedding Reception",
-      package: "Luxury Wedding",
-      date: "January 15, 2027",
-      guests: 250,
-      amount: "৳125,000",
-      status: "Confirmed",
-    },
-    {
-      id: "CP-1002",
-      event: "Birthday Celebration",
-      package: "Private Party",
-      date: "January 22, 2027",
-      guests: 80,
-      amount: "৳40,000",
-      status: "Pending",
-    },
-    {
-      id: "CP-1003",
-      event: "Corporate Meeting",
-      package: "Corporate Catering",
-      date: "December 10, 2026",
-      guests: 120,
-      amount: "৳60,000",
-      status: "Completed",
-    },
-    {
-      id: "CP-1004",
-      event: "Family Gathering",
-      package: "Social Event",
-      date: "February 05, 2027",
-      guests: 60,
-      amount: "৳30,000",
-      status: "Cancelled",
-    },
-  ];
+  const [bookings, setBookings] = useState<ManagerBooking[]>([]);
+
+  useEffect(() => {
+    const updateBookings = () => {
+      const customerBookings = getStoredBookings().filter(
+        (booking) => booking.customer === "Rahim Ahmed"
+      );
+
+      setBookings(customerBookings);
+    };
+
+    updateBookings();
+
+    window.addEventListener("caterpro-data-updated", updateBookings);
+    window.addEventListener("storage", updateBookings);
+
+    return () => {
+      window.removeEventListener("caterpro-data-updated", updateBookings);
+      window.removeEventListener("storage", updateBookings);
+    };
+  }, []);
+
+  const packages = getStoredPackages();
+
+  const getAmount = (packageName: string, guests: number) => {
+    const selectedPackage = packages.find(
+      (item) => item.name === packageName
+    );
+
+    const total = (selectedPackage?.price || 0) * guests;
+
+    return `৳${total.toLocaleString()}`;
+  };
+
+  const getStatus = (booking: ManagerBooking) => {
+    if (booking.status === "Rejected") return "Rejected";
+
+    if (booking.eventStatus === "Completed") return "Completed";
+
+    return booking.status;
+  };
 
   return (
     <section className="customer-bookings-page">
@@ -66,28 +78,40 @@ const CustomerBookings = () => {
           </thead>
 
           <tbody>
-            {bookings.map((booking) => (
-              <tr key={booking.id}>
-                <td>{booking.id}</td>
+            {bookings.map((booking) => {
+              const status = getStatus(booking);
 
-                <td>
-                  <strong>{booking.event}</strong>
-                  <small>{booking.package}</small>
-                </td>
+              return (
+                <tr key={booking.id}>
+                  <td>{booking.id}</td>
 
-                <td>{booking.date}</td>
-                <td>{booking.guests}</td>
-                <td>{booking.amount}</td>
+                  <td>
+                    <strong>{booking.event}</strong>
+                    <small>{booking.package}</small>
+                  </td>
 
-                <td>
-                  <span
-                    className={`booking-status ${booking.status.toLowerCase()}`}
-                  >
-                    {booking.status}
-                  </span>
-                </td>
+                  <td>{booking.date}</td>
+                  <td>{booking.guests}</td>
+                  <td>
+                    {getAmount(booking.package, booking.guests)}
+                  </td>
+
+                  <td>
+                    <span
+                      className={`booking-status ${status.toLowerCase()}`}
+                    >
+                      {status}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+
+            {bookings.length === 0 && (
+              <tr>
+                <td colSpan={6}>You have no bookings yet.</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
