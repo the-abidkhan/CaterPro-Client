@@ -1,45 +1,59 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import {
+  getStoredBookings,
+  ManagerBooking,
+  saveBookings,
+} from "@/data/managerBookings";
+
 const ManagerBookingRequests = () => {
-  const bookings = [
-    {
-      id: "CP-2001",
-      customer: "Rahim Ahmed",
-      event: "Wedding Reception",
-      package: "Luxury Wedding",
-      date: "January 15, 2027",
-      guests: 250,
-      status: "Pending",
-    },
-    {
-      id: "CP-2002",
-      customer: "Nusrat Jahan",
-      event: "Birthday Celebration",
-      package: "Birthday Party",
-      date: "January 22, 2027",
-      guests: 80,
-      status: "Confirmed",
-    },
-    {
-      id: "CP-2003",
-      customer: "Tanvir Hasan",
-      event: "Corporate Meeting",
-      package: "Corporate Catering",
-      date: "February 05, 2027",
-      guests: 120,
-      status: "Pending",
-    },
-    {
-      id: "CP-2004",
-      customer: "Sadia Islam",
-      event: "Family Gathering",
-      package: "Private Party",
-      date: "February 12, 2027",
-      guests: 60,
-      status: "Rejected",
-    },
-  ];
+  const [bookings, setBookings] = useState<ManagerBooking[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    setBookings(getStoredBookings());
+    setIsLoaded(true);
+  }, []);
+
+  const handleBookingAction = (
+    bookingId: string,
+    status: "Confirmed" | "Rejected"
+  ) => {
+    try {
+      const updatedBookings = bookings.map((booking) =>
+        booking.id === bookingId
+          ? {
+              ...booking,
+              status,
+              eventStatus:
+                status === "Confirmed" ? "Confirmed" as const : undefined,
+            }
+          : booking
+      );
+
+      saveBookings(updatedBookings);
+      setBookings(updatedBookings);
+
+      toast.success(
+        status === "Confirmed"
+          ? "Booking request accepted!"
+          : "Booking request rejected."
+      );
+    } catch {
+      toast.error("Unable to update booking request.");
+    }
+  };
+
+  if (!isLoaded) {
+    return <p>Loading booking requests...</p>;
+  }
+
+  const pendingCount = bookings.filter(
+    (booking) => booking.status === "Pending"
+  ).length;
 
   return (
     <section className="manager-bookings-page">
@@ -50,7 +64,7 @@ const ManagerBookingRequests = () => {
         </div>
 
         <span className="bookings-count">
-          {bookings.length} Requests
+          {pendingCount} Pending Requests
         </span>
       </div>
 
@@ -64,6 +78,7 @@ const ManagerBookingRequests = () => {
               <th>Event Date</th>
               <th>Guests</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -88,8 +103,44 @@ const ManagerBookingRequests = () => {
                     {booking.status}
                   </span>
                 </td>
+
+                <td>
+                  {booking.status === "Pending" ? (
+                    <div className="manager-booking-actions">
+                      <button
+                        type="button"
+                        className="manager-accept-button"
+                        onClick={() =>
+                          handleBookingAction(booking.id, "Confirmed")
+                        }
+                      >
+                        Accept
+                      </button>
+
+                      <button
+                        type="button"
+                        className="manager-reject-button"
+                        onClick={() =>
+                          handleBookingAction(booking.id, "Rejected")
+                        }
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="manager-action-completed">
+                      No Action
+                    </span>
+                  )}
+                </td>
               </tr>
             ))}
+
+            {bookings.length === 0 && (
+              <tr>
+                <td colSpan={7}>No booking requests found.</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
