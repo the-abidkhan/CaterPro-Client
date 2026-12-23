@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 const CustomerProfile = () => {
   const [profile, setProfile] = useState({
@@ -22,7 +23,9 @@ const CustomerProfile = () => {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    alert("Profile updated successfully!");
+
+    toast.success("Profile preview updated!");
+    toast("Changes are not saved to the database yet.");
   };
 
   return (
