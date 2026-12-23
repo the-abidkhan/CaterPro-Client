@@ -1,7 +1,62 @@
 
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import { authClient } from "@/lib/auth-client";
 
 const RegisterForm = () => {
+  const router = useRouter();
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleRegister = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+
+    if (password.length < 8) {
+      toast.error("Password must be at least 8 characters.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const { error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+        phone,
+      });
+
+      if (error) {
+        toast.error(error.message || "Registration failed.");
+        return;
+      }
+
+      toast.success("Account created successfully!");
+      router.push("/dashboard/customer");
+      router.refresh();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="auth-card">
       <div className="auth-heading">
@@ -10,13 +65,15 @@ const RegisterForm = () => {
         <p>Join us and make your special events unforgettable.</p>
       </div>
 
-      <form className="auth-form">
+      <form className="auth-form" onSubmit={handleRegister}>
         <div className="form-group">
           <label htmlFor="name">Full Name</label>
           <input
             type="text"
             id="name"
             placeholder="Enter your full name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             required
           />
         </div>
@@ -27,6 +84,8 @@ const RegisterForm = () => {
             type="email"
             id="email"
             placeholder="Enter your email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             required
           />
         </div>
@@ -37,6 +96,8 @@ const RegisterForm = () => {
             type="tel"
             id="phone"
             placeholder="Enter your phone number"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
             required
           />
         </div>
@@ -47,6 +108,8 @@ const RegisterForm = () => {
             type="password"
             id="password"
             placeholder="Create a password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
             required
             minLength={8}
           />
@@ -58,13 +121,19 @@ const RegisterForm = () => {
             type="password"
             id="confirmPassword"
             placeholder="Confirm your password"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
             required
             minLength={8}
           />
         </div>
 
-        <button type="button" className="primary-button auth-submit">
-          Create Account
+        <button
+          type="submit"
+          className="primary-button auth-submit"
+          disabled={loading}
+        >
+          {loading ? "Creating Account..." : "Create Account"}
         </button>
       </form>
 
