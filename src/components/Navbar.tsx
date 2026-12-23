@@ -41,19 +41,28 @@ const Navbar = () => {
         </nav>
 
         <div className="nav-actions">
-          <Link
-            href="/login"
-            className={`nav-link ${
-              pathname.startsWith("/login") ? "active" : ""
-            }`}
-          >
-            Login
-          </Link>
+  <Link
+    href="/login"
+    className={`nav-link ${
+      pathname.startsWith("/login") ? "active" : ""
+    }`}
+  >
+    Login
+  </Link>
 
-          <Link href="/packages" className="nav-button">
-            Book an Event
-          </Link>
-        </div>
+  <Link
+    href="/register"
+    className={`nav-link ${
+      pathname.startsWith("/register") ? "active" : ""
+    }`}
+  >
+    Register
+  </Link>
+
+  <Link href="/packages" className="nav-button">
+    Book an Event
+  </Link>
+</div>
       </div>
     </header>
   );
