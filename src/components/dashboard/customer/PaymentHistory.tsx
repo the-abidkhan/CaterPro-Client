@@ -1,34 +1,46 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  CustomerPayment,
+  getStoredPayments,
+} from "@/data/customerPayments";
+
 const PaymentHistory = () => {
-  const payments = [
-    {
-      id: "PAY-2001",
-      bookingId: "CP-1001",
-      event: "Wedding Reception",
-      date: "December 18, 2026",
-      amount: "৳125,000",
-      method: "Card",
-      status: "Paid",
-    },
-    {
-      id: "PAY-2002",
-      bookingId: "CP-1002",
-      event: "Birthday Celebration",
-      date: "December 20, 2026",
-      amount: "৳40,000",
-      method: "Mobile Banking",
-      status: "Pending",
-    },
-    {
-      id: "PAY-2003",
-      bookingId: "CP-1003",
-      event: "Corporate Meeting",
-      date: "December 10, 2026",
-      amount: "৳60,000",
-      method: "Card",
-      status: "Paid",
-    },
-  ];
+  const [payments, setPayments] = useState<CustomerPayment[]>([]);
+
+  useEffect(() => {
+    const updatePayments = () => {
+      const customerPayments = getStoredPayments().filter(
+        (payment) => payment.customer === "Rahim Ahmed"
+      );
+
+      setPayments(customerPayments);
+    };
+
+    updatePayments();
+
+    window.addEventListener("caterpro-data-updated", updatePayments);
+    window.addEventListener("storage", updatePayments);
+
+    return () => {
+      window.removeEventListener("caterpro-data-updated", updatePayments);
+      window.removeEventListener("storage", updatePayments);
+    };
+  }, []);
+
+  const totalPaid = payments
+    .filter((payment) => payment.status === "Paid")
+    .reduce((total, payment) => total + payment.amount, 0);
+
+  const pendingAmount = payments
+    .filter((payment) => payment.status === "Pending")
+    .reduce((total, payment) => total + payment.amount, 0);
+
+  const formatAmount = (amount: number) => {
+    return `৳${amount.toLocaleString("en-BD")}`;
+  };
 
   return (
     <section className="payment-history-page">
@@ -46,12 +58,12 @@ const PaymentHistory = () => {
       <div className="payment-summary">
         <div className="payment-summary-card">
           <p>Total Paid</p>
-          <h3>৳185,000</h3>
+          <h3>{formatAmount(totalPaid)}</h3>
         </div>
 
         <div className="payment-summary-card">
           <p>Pending Amount</p>
-          <h3>৳40,000</h3>
+          <h3>{formatAmount(pendingAmount)}</h3>
         </div>
 
         <div className="payment-summary-card">
@@ -85,7 +97,7 @@ const PaymentHistory = () => {
 
                 <td>{payment.date}</td>
                 <td>{payment.method}</td>
-                <td>{payment.amount}</td>
+                <td>{formatAmount(payment.amount)}</td>
 
                 <td>
                   <span
@@ -96,6 +108,14 @@ const PaymentHistory = () => {
                 </td>
               </tr>
             ))}
+
+            {payments.length === 0 && (
+              <tr>
+                <td colSpan={6}>
+                  No payment transactions found.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
