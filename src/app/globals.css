@@ -2260,3 +2260,117 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* Manager Package Delete Button */
+
+.manager-package-actions .manager-delete-button {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.manager-package-actions .manager-delete-button:hover {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* Delete Confirmation Panel */
+
+.manager-delete-confirm {
+  margin-top: 16px;
+  padding: 18px;
+  background: #fff8f7;
+  border: 1px solid #f3d4d0;
+  border-radius: 10px;
+  animation: deletePanelShow 0.2s ease;
+}
+
+.manager-delete-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.manager-delete-icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #dc2626;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.manager-delete-message h4 {
+  margin: 0 0 5px;
+  color: #242424;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.manager-delete-message p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.manager-delete-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.manager-delete-confirm-actions button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.manager-confirm-delete {
+  background: #dc2626;
+  color: #fff;
+}
+
+.manager-confirm-delete:hover {
+  background: #b91c1c;
+}
+
+.manager-cancel-delete {
+  background: #e8eee9;
+  color: #173d32;
+}
+
+.manager-cancel-delete:hover {
+  background: #dce7df;
+}
+
+@keyframes deletePanelShow {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .manager-delete-confirm-actions {
+    flex-direction: column;
+  }
+
+  .manager-delete-confirm-actions button {
+    width: 100%;
+  }
+}

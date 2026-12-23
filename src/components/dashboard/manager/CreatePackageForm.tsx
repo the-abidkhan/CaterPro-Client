@@ -1,10 +1,17 @@
-
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import {
+  CateringPackage,
+  getStoredPackages,
+  savePackages,
+} from "@/data/cateringPackages";
 
 const CreatePackageForm = () => {
+  const router = useRouter();
+
   const [formData, setFormData] = useState({
     name: "",
     category: "Wedding",
@@ -29,9 +36,27 @@ const CreatePackageForm = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    toast(
-      "Package creation will be available after backend integration."
-    );
+    try {
+      const newPackage: CateringPackage = {
+        id: Date.now().toString(),
+        name: formData.name.trim(),
+        category: formData.category,
+        price: Number(formData.price),
+        minGuests: Number(formData.minGuests),
+        description: formData.description.trim(),
+        status: "Active",
+      };
+
+      const packages = getStoredPackages();
+
+      savePackages([...packages, newPackage]);
+
+      toast.success("Package created successfully!");
+
+      router.push("/dashboard/manager/packages");
+    } catch {
+      toast.error("Unable to create package.");
+    }
   };
 
   return (
