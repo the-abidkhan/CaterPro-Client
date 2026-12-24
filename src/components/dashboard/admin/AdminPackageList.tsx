@@ -14,12 +14,21 @@ interface CateringPackage {
   status: "Active" | "Inactive";
 }
 
+interface Category {
+  id: string;
+  name: string;
+  status: "Active" | "Inactive";
+}
+
 const AdminPackageList = () => {
   const [packages, setPackages] = useState<CateringPackage[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL;
 
   const [form, setForm] = useState({
     name: "",
@@ -31,10 +40,10 @@ const AdminPackageList = () => {
 
   const fetchPackages = async () => {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/admin/packages`,
-        { credentials: "include", cache: "no-store" }
-      );
+      const response = await fetch(`${serverUrl}/api/admin/packages`, {
+        credentials: "include",
+        cache: "no-store",
+      });
 
       const result = await response.json();
 
@@ -47,13 +56,39 @@ const AdminPackageList = () => {
       toast.error(
         error instanceof Error ? error.message : "Failed to load packages"
       );
-    } finally {
-      setLoading(false);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch(`${serverUrl}/api/admin/categories`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to load categories");
+      }
+
+      setCategories(
+        result.data.filter((category: Category) => category.status === "Active")
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to load categories"
+      );
     }
   };
 
   useEffect(() => {
-    fetchPackages();
+    const loadData = async () => {
+      await Promise.all([fetchPackages(), fetchCategories()]);
+      setLoading(false);
+    };
+
+    loadData();
   }, []);
 
   const resetForm = () => {
@@ -80,14 +115,14 @@ const AdminPackageList = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
- const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
 
     try {
       const url = editingId
-        ? `${process.env.NEXT_PUBLIC_SERVER_URL}/api/admin/packages/${editingId}`
-        : `${process.env.NEXT_PUBLIC_SERVER_URL}/api/admin/packages`;
+        ? `${serverUrl}/api/admin/packages/${editingId}`
+        : `${serverUrl}/api/admin/packages`;
 
       const response = await fetch(url, {
         method: editingId ? "PATCH" : "POST",
@@ -121,7 +156,7 @@ const AdminPackageList = () => {
   const toggleStatus = async (item: CateringPackage) => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/admin/packages/${item.id}/status`,
+        `${serverUrl}/api/admin/packages/${item.id}/status`,
         {
           method: "PATCH",
           credentials: "include",
@@ -179,13 +214,19 @@ const AdminPackageList = () => {
           className="rounded-lg border p-3"
         />
 
-        <input
+        <select
           required
-          placeholder="Category"
           value={form.category}
           onChange={(e) => setForm({ ...form, category: e.target.value })}
           className="rounded-lg border p-3"
-        />
+        >
+          <option value="">Select category</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.name}>
+              {category.name}
+            </option>
+          ))}
+        </select>
 
         <input
           required
@@ -219,10 +260,14 @@ const AdminPackageList = () => {
         <div className="flex gap-3 md:col-span-2">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || categories.length === 0}
             className="rounded-lg bg-[#173D32] px-6 py-3 text-white disabled:opacity-50"
           >
-            {saving ? "Saving..." : editingId ? "Update Package" : "Create Package"}
+            {saving
+              ? "Saving..."
+              : editingId
+                ? "Update Package"
+                : "Create Package"}
           </button>
 
           {editingId && (
@@ -235,6 +280,12 @@ const AdminPackageList = () => {
             </button>
           )}
         </div>
+
+        {categories.length === 0 && (
+          <p className="text-sm text-red-600 md:col-span-2">
+            Create an active category before adding a package.
+          </p>
+        )}
       </form>
 
       <input
@@ -262,7 +313,9 @@ const AdminPackageList = () => {
               <tr key={item.id} className="border-t">
                 <td className="p-4 font-medium">{item.name}</td>
                 <td className="p-4">{item.category}</td>
-                <td className="p-4">৳{item.price.toLocaleString("en-BD")}</td>
+                <td className="p-4">
+                  ৳{item.price.toLocaleString("en-BD")}
+                </td>
                 <td className="p-4">{item.minGuests}</td>
                 <td className="p-4">{item.status}</td>
                 <td className="p-4">
