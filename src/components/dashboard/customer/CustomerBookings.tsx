@@ -13,6 +13,7 @@ interface Booking {
   amount: number;
   status: string;
   eventStatus?: string;
+  paymentStatus?: string;
 }
 
 interface BookingResponse {
@@ -27,11 +28,21 @@ interface SingleBookingResponse {
   data: Booking;
 }
 
+interface CheckoutResponse {
+  success: boolean;
+  message: string;
+  data?: {
+    sessionId: string;
+    checkoutUrl: string | null;
+  };
+}
+
 const CustomerBookings = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [selectedBooking, setSelectedBooking] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
+  const [payingBooking, setPayingBooking] = useState<string | null>(null);
 
   const fetchBookings = async () => {
     try {
@@ -67,9 +78,45 @@ const CustomerBookings = () => {
   const getStatus = (booking: Booking) => {
     if (booking.status === "Rejected") return "Rejected";
     if (booking.status === "Cancelled") return "Cancelled";
+    if (booking.paymentStatus === "Paid") return "Paid";
     if (booking.eventStatus === "Completed") return "Completed";
 
     return booking.status;
+  };
+
+  const handlePayment = async (bookingId: string) => {
+    setPayingBooking(bookingId);
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/payment/checkout`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ bookingId }),
+        }
+      );
+
+      const result: CheckoutResponse = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Could not start payment");
+      }
+
+      if (!result.data?.checkoutUrl) {
+        throw new Error("Stripe checkout URL was not received");
+      }
+
+      window.location.href = result.data.checkoutUrl;
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Payment could not be started"
+      );
+      setPayingBooking(null);
+    }
   };
 
   const handleCancelBooking = async (bookingId: string) => {
@@ -141,6 +188,10 @@ const CustomerBookings = () => {
               <>
                 {bookings.map((booking) => {
                   const status = getStatus(booking);
+                  const canPay =
+                    booking.status === "Confirmed" &&
+                    booking.eventStatus === "Completed" &&
+                    booking.paymentStatus !== "Paid";
 
                   return (
                     <tr key={booking.id}>
@@ -164,7 +215,18 @@ const CustomerBookings = () => {
                       </td>
 
                       <td>
-                        {booking.status === "Pending" ? (
+                        {canPay ? (
+                          <button
+                            type="button"
+                            className="booking-cancel-button"
+                            onClick={() => handlePayment(booking.id)}
+                            disabled={payingBooking !== null}
+                          >
+                            {payingBooking === booking.id
+                              ? "Redirecting..."
+                              : "Pay Now"}
+                          </button>
+                        ) : booking.status === "Pending" ? (
                           <button
                             type="button"
                             className="booking-cancel-button"
