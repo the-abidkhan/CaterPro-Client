@@ -2,32 +2,57 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  CustomerPayment,
-  getStoredPayments,
-} from "@/data/customerPayments";
+import toast from "react-hot-toast";
+
+interface CustomerPayment {
+  id: string;
+  bookingId: string;
+  event: string;
+  date: string;
+  amount: number;
+  method: string;
+  status: "Paid" | "Pending" | "Failed" | "Refunded";
+}
+
+interface PaymentResponse {
+  success: boolean;
+  message: string;
+  data: CustomerPayment[];
+}
 
 const PaymentHistory = () => {
   const [payments, setPayments] = useState<CustomerPayment[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const updatePayments = () => {
-      const customerPayments = getStoredPayments().filter(
-        (payment) => payment.customer === "Rahim Ahmed"
-      );
+    const fetchPayments = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/payments`,
+          {
+            credentials: "include",
+          }
+        );
 
-      setPayments(customerPayments);
+        const result: PaymentResponse = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Failed to load payment history");
+        }
+
+        setPayments(result.data);
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Could not load payment history"
+        );
+      } finally {
+        setLoading(false);
+      }
     };
 
-    updatePayments();
-
-    window.addEventListener("caterpro-data-updated", updatePayments);
-    window.addEventListener("storage", updatePayments);
-
-    return () => {
-      window.removeEventListener("caterpro-data-updated", updatePayments);
-      window.removeEventListener("storage", updatePayments);
-    };
+    fetchPayments();
   }, []);
 
   const totalPaid = payments
@@ -86,35 +111,41 @@ const PaymentHistory = () => {
           </thead>
 
           <tbody>
-            {payments.map((payment) => (
-              <tr key={payment.id}>
-                <td>{payment.id}</td>
-
-                <td>
-                  <strong>{payment.event}</strong>
-                  <small>{payment.bookingId}</small>
-                </td>
-
-                <td>{payment.date}</td>
-                <td>{payment.method}</td>
-                <td>{formatAmount(payment.amount)}</td>
-
-                <td>
-                  <span
-                    className={`booking-status ${payment.status.toLowerCase()}`}
-                  >
-                    {payment.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
-
-            {payments.length === 0 && (
+            {loading ? (
               <tr>
-                <td colSpan={6}>
-                  No payment transactions found.
-                </td>
+                <td colSpan={6}>Loading payment history...</td>
               </tr>
+            ) : (
+              <>
+                {payments.map((payment) => (
+                  <tr key={payment.id}>
+                    <td>{payment.id}</td>
+
+                    <td>
+                      <strong>{payment.event}</strong>
+                      <small>{payment.bookingId}</small>
+                    </td>
+
+                    <td>{payment.date}</td>
+                    <td>{payment.method}</td>
+                    <td>{formatAmount(payment.amount)}</td>
+
+                    <td>
+                      <span
+                        className={`booking-status ${payment.status.toLowerCase()}`}
+                      >
+                        {payment.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+
+                {payments.length === 0 && (
+                  <tr>
+                    <td colSpan={6}>No payment transactions found.</td>
+                  </tr>
+                )}
+              </>
             )}
           </tbody>
         </table>
