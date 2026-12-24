@@ -1,60 +1,99 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import {
-  getStoredBookings,
-  ManagerBooking,
-  saveBookings,
-} from "@/data/managerBookings";
+
+type ManagerBooking = {
+  id: string;
+  customer: string;
+  event: string;
+  package: string;
+  date: string;
+  guests: number;
+  status: "Pending" | "Confirmed" | "Rejected" | "Cancelled";
+  eventStatus?: string;
+};
+
+const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 const ManagerBookingRequests = () => {
   const [bookings, setBookings] = useState<ManagerBooking[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const fetchBookings = async () => {
+    try {
+      const response = await fetch(
+        `${API_URL}/api/bookings?limit=100&sort=newest`,
+        {
+          credentials: "include",
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to load bookings");
+      }
+
+      setBookings(result.data || []);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to load bookings"
+      );
+    } finally {
+      setIsLoaded(true);
+    }
+  };
 
   useEffect(() => {
-    const updateBookings = () => {
-      setBookings(getStoredBookings());
-      setIsLoaded(true);
-    };
-
-    updateBookings();
-
-    window.addEventListener("caterpro-data-updated", updateBookings);
-    window.addEventListener("storage", updateBookings);
-
-    return () => {
-      window.removeEventListener("caterpro-data-updated", updateBookings);
-      window.removeEventListener("storage", updateBookings);
-    };
+    fetchBookings();
   }, []);
 
-  const handleBookingAction = (
+  const handleBookingAction = async (
     bookingId: string,
     status: "Confirmed" | "Rejected"
   ) => {
     try {
-      const updatedBookings = getStoredBookings().map((booking) =>
-        booking.id === bookingId && booking.status === "Pending"
-          ? {
-              ...booking,
-              status,
-              eventStatus:
-                status === "Confirmed" ? "Confirmed" as const : undefined,
-            }
-          : booking
+      setUpdatingId(bookingId);
+
+      const response = await fetch(
+        `${API_URL}/api/bookings/${bookingId}/status`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ status }),
+        }
       );
 
-      saveBookings(updatedBookings);
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to update booking");
+      }
+
+      setBookings((previousBookings) =>
+        previousBookings.map((booking) =>
+          booking.id === bookingId ? result.data : booking
+        )
+      );
 
       toast.success(
         status === "Confirmed"
           ? "Booking request accepted!"
           : "Booking request rejected."
       );
-    } catch {
-      toast.error("Unable to update booking request.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to update booking request"
+      );
+    } finally {
+      setUpdatingId(null);
     }
   };
 
@@ -121,21 +160,23 @@ const ManagerBookingRequests = () => {
                       <button
                         type="button"
                         className="manager-accept-button"
+                        disabled={updatingId === booking.id}
                         onClick={() =>
                           handleBookingAction(booking.id, "Confirmed")
                         }
                       >
-                        Accept
+                        {updatingId === booking.id ? "Updating..." : "Accept"}
                       </button>
 
                       <button
                         type="button"
                         className="manager-reject-button"
+                        disabled={updatingId === booking.id}
                         onClick={() =>
                           handleBookingAction(booking.id, "Rejected")
                         }
                       >
-                        Reject
+                        {updatingId === booking.id ? "Updating..." : "Reject"}
                       </button>
                     </div>
                   ) : (
