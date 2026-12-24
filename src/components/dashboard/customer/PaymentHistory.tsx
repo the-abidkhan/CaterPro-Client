@@ -25,34 +25,97 @@ const PaymentHistory = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isActive = true;
+
     const fetchPayments = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/payments`,
-          {
-            credentials: "include",
-          }
-        );
-
-        const result: PaymentResponse = await response.json();
-
-        if (!response.ok || !result.success) {
-          throw new Error(result.message || "Failed to load payment history");
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/payments`,
+        {
+          credentials: "include",
+          cache: "no-store",
         }
+      );
 
+      const result: PaymentResponse = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to load payment history");
+      }
+
+      if (isActive) {
         setPayments(result.data);
+      }
+
+      return result.data;
+    };
+
+    const loadPaymentHistory = async () => {
+      try {
+        const sessionId = new URLSearchParams(
+          window.location.search
+        ).get("session_id");
+
+        if (sessionId) {
+          let paymentFound = false;
+
+          // Wait for Stripe webhook to save the payment.
+          for (let attempt = 0; attempt < 10; attempt++) {
+            const paymentList = await fetchPayments();
+
+            const successfulPayment = paymentList.find(
+              (payment) =>
+                payment.id === sessionId && payment.status === "Paid"
+            );
+
+            if (successfulPayment) {
+              paymentFound = true;
+              break;
+            }
+
+            if (attempt < 9) {
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+            }
+          }
+
+          if (!isActive) return;
+
+          if (paymentFound) {
+            toast.success("Payment completed successfully!");
+
+            // Remove session_id to prevent repeated success messages.
+            window.history.replaceState(
+              {},
+              "",
+              window.location.pathname + window.location.hash
+            );
+          } else {
+            toast(
+              "Your payment is being confirmed. Please refresh shortly."
+            );
+          }
+        } else {
+          await fetchPayments();
+        }
       } catch (error) {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Could not load payment history"
-        );
+        if (isActive) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Could not load payment history"
+          );
+        }
       } finally {
-        setLoading(false);
+        if (isActive) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchPayments();
+    loadPaymentHistory();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const totalPaid = payments
