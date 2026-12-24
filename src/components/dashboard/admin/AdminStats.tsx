@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+
+interface DashboardStats {
+  users: {
+    total: number;
+    customers: number;
+    managers: number;
+    admins: number;
+  };
+  bookings: {
+    total: number;
+    pending: number;
+    confirmed: number;
+    completed: number;
+  };
+  packages: {
+    active: number;
+    inactive: number;
+    total: number;
+  };
+  revenue: {
+    totalPaid: number;
+    totalPending: number;
+    currentMonth: number;
+  };
+}
+
+const AdminStats = () => {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/admin/dashboard`,
+          {
+            credentials: "include",
+            cache: "no-store",
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Failed to load dashboard");
+        }
+
+        setStats(result.data);
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Could not load dashboard statistics"
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+  const formatMoney = (amount: number) =>
+    `৳${amount.toLocaleString("en-BD")}`;
+
+  const cards = stats
+    ? [
+        { title: "Total Customers", value: stats.users.customers },
+        { title: "Total Managers", value: stats.users.managers },
+        { title: "Total Packages", value: stats.packages.total },
+        { title: "Total Bookings", value: stats.bookings.total },
+        { title: "Pending Bookings", value: stats.bookings.pending },
+        { title: "Confirmed Bookings", value: stats.bookings.confirmed },
+        { title: "Completed Events", value: stats.bookings.completed },
+        { title: "Active Packages", value: stats.packages.active },
+        { title: "Total Revenue", value: formatMoney(stats.revenue.totalPaid) },
+        {
+          title: "Pending Revenue",
+          value: formatMoney(stats.revenue.totalPending),
+        },
+        {
+          title: "This Month Revenue",
+          value: formatMoney(stats.revenue.currentMonth),
+        },
+      ]
+    : [];
+
+  if (loading) {
+    return <p className="py-10 text-center">Loading dashboard...</p>;
+  }
+
+  if (!stats) {
+    return (
+      <p className="py-10 text-center">
+        Dashboard statistics could not be loaded.
+      </p>
+    );
+  }
+
+  return (
+    <section>
+      <h2 className="mb-6 text-2xl font-bold text-[#173D32]">
+        Platform Overview
+      </h2>
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        {cards.map((card) => (
+          <div
+            key={card.title}
+            className="rounded-xl border border-[#e8e3d9] bg-white p-6 shadow-sm"
+          >
+            <p className="text-sm text-gray-500">{card.title}</p>
+            <h3 className="mt-3 text-2xl font-bold text-[#173D32]">
+              {card.value}
+            </h3>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default AdminStats;
