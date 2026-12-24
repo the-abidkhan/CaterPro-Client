@@ -3,50 +3,68 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import {
-  getStoredBookings,
-  ManagerBooking,
-  saveBookings,
-} from "@/data/managerBookings";
-import { getStoredPackages } from "@/data/cateringPackages";
+
+interface Booking {
+  id: string;
+  event: string;
+  package: string;
+  date: string;
+  guests: number;
+  amount: number;
+  status: string;
+  eventStatus?: string;
+}
+
+interface BookingResponse {
+  success: boolean;
+  message: string;
+  data: Booking[];
+}
+
+interface SingleBookingResponse {
+  success: boolean;
+  message: string;
+  data: Booking;
+}
 
 const CustomerBookings = () => {
-  const [bookings, setBookings] = useState<ManagerBooking[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [selectedBooking, setSelectedBooking] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState(false);
 
-  useEffect(() => {
-    const updateBookings = () => {
-      const customerBookings = getStoredBookings().filter(
-        (booking) => booking.customer === "Rahim Ahmed"
+  const fetchBookings = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/customer/bookings`,
+        { credentials: "include" }
       );
 
-      setBookings(customerBookings);
-    };
+      const result: BookingResponse = await response.json();
 
-    updateBookings();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to load bookings");
+      }
 
-    window.addEventListener("caterpro-data-updated", updateBookings);
-    window.addEventListener("storage", updateBookings);
-
-    return () => {
-      window.removeEventListener("caterpro-data-updated", updateBookings);
-      window.removeEventListener("storage", updateBookings);
-    };
-  }, []);
-
-  const packages = getStoredPackages();
-
-  const getAmount = (packageName: string, guests: number) => {
-    const selectedPackage = packages.find(
-      (item) => item.name === packageName
-    );
-
-    const total = (selectedPackage?.price || 0) * guests;
-
-    return `৳${total.toLocaleString()}`;
+      setBookings(result.data);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not load bookings"
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const getStatus = (booking: ManagerBooking) => {
+  useEffect(() => {
+    fetchBookings();
+  }, []);
+
+  const getAmount = (amount: number) => {
+    return `৳${amount.toLocaleString("en-BD")}`;
+  };
+
+  const getStatus = (booking: Booking) => {
     if (booking.status === "Rejected") return "Rejected";
     if (booking.status === "Cancelled") return "Cancelled";
     if (booking.eventStatus === "Completed") return "Completed";
@@ -54,25 +72,39 @@ const CustomerBookings = () => {
     return booking.status;
   };
 
-  const handleCancelBooking = (bookingId: string) => {
-    const updatedBookings = getStoredBookings().map((booking) => {
-      if (
-        booking.id === bookingId &&
-        booking.customer === "Rahim Ahmed" &&
-        booking.status === "Pending"
-      ) {
-        return {
-          ...booking,
-          status: "Cancelled" as const,
-        };
+  const handleCancelBooking = async (bookingId: string) => {
+    setCancelling(true);
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/customer/bookings/${bookingId}/cancel`,
+        {
+          method: "PATCH",
+          credentials: "include",
+        }
+      );
+
+      const result: SingleBookingResponse = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Could not cancel booking");
       }
 
-      return booking;
-    });
+      setBookings((currentBookings) =>
+        currentBookings.map((booking) =>
+          booking.id === bookingId ? result.data : booking
+        )
+      );
 
-    saveBookings(updatedBookings);
-    setSelectedBooking(null);
-    toast.success("Booking cancelled successfully!");
+      setSelectedBooking(null);
+      toast.success(result.message || "Booking cancelled successfully!");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not cancel booking"
+      );
+    } finally {
+      setCancelling(false);
+    }
   };
 
   return (
@@ -83,9 +115,7 @@ const CustomerBookings = () => {
           <p>View and manage all your catering event bookings.</p>
         </div>
 
-        <span className="bookings-count">
-          {bookings.length} Bookings
-        </span>
+        <span className="bookings-count">{bookings.length} Bookings</span>
       </div>
 
       <div className="customer-bookings-table-wrapper">
@@ -103,51 +133,59 @@ const CustomerBookings = () => {
           </thead>
 
           <tbody>
-            {bookings.map((booking) => {
-              const status = getStatus(booking);
-
-              return (
-                <tr key={booking.id}>
-                  <td>{booking.id}</td>
-
-                  <td>
-                    <strong>{booking.event}</strong>
-                    <small>{booking.package}</small>
-                  </td>
-
-                  <td>{booking.date}</td>
-                  <td>{booking.guests}</td>
-                  <td>{getAmount(booking.package, booking.guests)}</td>
-
-                  <td>
-                    <span
-                      className={`booking-status ${status.toLowerCase()}`}
-                    >
-                      {status}
-                    </span>
-                  </td>
-
-                  <td>
-                    {booking.status === "Pending" ? (
-                      <button
-                        type="button"
-                        className="booking-cancel-button"
-                        onClick={() => setSelectedBooking(booking.id)}
-                      >
-                        Cancel
-                      </button>
-                    ) : (
-                      <span className="booking-no-action">—</span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-
-            {bookings.length === 0 && (
+            {loading ? (
               <tr>
-                <td colSpan={7}>You have no bookings yet.</td>
+                <td colSpan={7}>Loading bookings...</td>
               </tr>
+            ) : (
+              <>
+                {bookings.map((booking) => {
+                  const status = getStatus(booking);
+
+                  return (
+                    <tr key={booking.id}>
+                      <td>{booking.id}</td>
+
+                      <td>
+                        <strong>{booking.event}</strong>
+                        <small>{booking.package}</small>
+                      </td>
+
+                      <td>{booking.date}</td>
+                      <td>{booking.guests}</td>
+                      <td>{getAmount(booking.amount)}</td>
+
+                      <td>
+                        <span
+                          className={`booking-status ${status.toLowerCase()}`}
+                        >
+                          {status}
+                        </span>
+                      </td>
+
+                      <td>
+                        {booking.status === "Pending" ? (
+                          <button
+                            type="button"
+                            className="booking-cancel-button"
+                            onClick={() => setSelectedBooking(booking.id)}
+                          >
+                            Cancel
+                          </button>
+                        ) : (
+                          <span className="booking-no-action">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+
+                {bookings.length === 0 && (
+                  <tr>
+                    <td colSpan={7}>You have no bookings yet.</td>
+                  </tr>
+                )}
+              </>
             )}
           </tbody>
         </table>
@@ -168,6 +206,7 @@ const CustomerBookings = () => {
               type="button"
               className="booking-keep-button"
               onClick={() => setSelectedBooking(null)}
+              disabled={cancelling}
             >
               Keep Booking
             </button>
@@ -176,8 +215,9 @@ const CustomerBookings = () => {
               type="button"
               className="booking-confirm-cancel-button"
               onClick={() => handleCancelBooking(selectedBooking)}
+              disabled={cancelling}
             >
-              Yes, Cancel Booking
+              {cancelling ? "Cancelling..." : "Yes, Cancel Booking"}
             </button>
           </div>
         </div>

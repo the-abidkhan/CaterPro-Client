@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { authClient } from "@/lib/auth-client";
 import {
   CustomerProfileData,
   defaultCustomerProfile,
@@ -11,13 +12,27 @@ import {
 } from "@/data/customerProfile";
 
 const CustomerProfile = () => {
+  const { data: session, isPending } = authClient.useSession();
+
   const [profile, setProfile] = useState<CustomerProfileData>(
     defaultCustomerProfile
   );
 
   useEffect(() => {
-    setProfile(getStoredCustomerProfile());
-  }, []);
+    const storedProfile = getStoredCustomerProfile();
+    const user = session?.user;
+
+    const phone = user
+      ? (user as typeof user & { phone?: string }).phone || storedProfile.phone
+      : storedProfile.phone;
+
+    setProfile({
+      ...storedProfile,
+      name: user?.name || "",
+      email: user?.email || "",
+      phone,
+    });
+  }, [session]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -31,9 +46,35 @@ const CustomerProfile = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    saveCustomerProfile(profile);
-    toast.success("Profile updated successfully!");
+    if (!session?.user) {
+      toast.error("Please login to update your profile.");
+      return;
+    }
+
+    saveCustomerProfile({
+      ...profile,
+      name: session.user.name || "",
+      email: session.user.email || "",
+    });
+
+    toast.success("Location updated successfully!");
   };
+
+  if (isPending) {
+    return (
+      <section className="customer-profile-page">
+        Loading profile...
+      </section>
+    );
+  }
+
+  if (!session?.user) {
+    return (
+      <section className="customer-profile-page">
+        Please login to view your profile.
+      </section>
+    );
+  }
 
   return (
     <section className="customer-profile-page">
@@ -64,8 +105,7 @@ const CustomerProfile = () => {
               name="name"
               type="text"
               value={profile.name}
-              onChange={handleChange}
-              required
+              readOnly
             />
           </div>
 
@@ -76,8 +116,7 @@ const CustomerProfile = () => {
               name="email"
               type="email"
               value={profile.email}
-              onChange={handleChange}
-              required
+              readOnly
             />
           </div>
 
@@ -88,8 +127,7 @@ const CustomerProfile = () => {
               name="phone"
               type="tel"
               value={profile.phone}
-              onChange={handleChange}
-              required
+              readOnly
             />
           </div>
 
@@ -106,7 +144,7 @@ const CustomerProfile = () => {
           </div>
 
           <button type="submit" className="profile-save-button">
-            Save Changes
+            Save Location
           </button>
         </form>
       </div>

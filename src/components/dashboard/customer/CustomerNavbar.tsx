@@ -1,34 +1,13 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  CustomerProfileData,
-  defaultCustomerProfile,
-  getStoredCustomerProfile,
-} from "@/data/customerProfile";
+import { authClient } from "@/lib/auth-client";
 
 const CustomerNavbar = () => {
-  const [profile, setProfile] = useState<CustomerProfileData>(
-    defaultCustomerProfile
-  );
+  const { data: session, isPending } = authClient.useSession();
 
-  useEffect(() => {
-    const updateProfile = () => {
-      setProfile(getStoredCustomerProfile());
-    };
-
-    updateProfile();
-
-    window.addEventListener("caterpro-data-updated", updateProfile);
-    window.addEventListener("storage", updateProfile);
-
-    return () => {
-      window.removeEventListener("caterpro-data-updated", updateProfile);
-      window.removeEventListener("storage", updateProfile);
-    };
-  }, []);
+  const name = session?.user?.name || "Customer";
 
   return (
     <header className="dashboard-navbar">
@@ -40,11 +19,11 @@ const CustomerNavbar = () => {
       <div className="dashboard-navbar-actions">
         <Link href="/dashboard/customer/profile" className="dashboard-user">
           <span className="dashboard-avatar">
-            {profile.name.trim().charAt(0).toUpperCase() || "C"}
+            {isPending ? "..." : name.trim().charAt(0).toUpperCase()}
           </span>
 
           <span>
-            <strong>{profile.name || "Customer"}</strong>
+            <strong>{isPending ? "Loading..." : name}</strong>
             <small>Customer Account</small>
           </span>
         </Link>
