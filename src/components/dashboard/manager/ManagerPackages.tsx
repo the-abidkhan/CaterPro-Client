@@ -1,38 +1,78 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import {
-  CateringPackage,
-  getStoredPackages,
-  savePackages,
-} from "@/data/cateringPackages";
+
+type CateringPackage = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  minGuests: number;
+  description: string;
+  status: "Active" | "Inactive";
+};
+
+const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 const ManagerPackages = () => {
   const [packages, setPackages] = useState<CateringPackage[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
+  const fetchPackages = async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/packages/manage`, {
+        credentials: "include",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to load packages");
+      }
+
+      setPackages(result.data || []);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to load packages"
+      );
+    } finally {
+      setIsLoaded(true);
+    }
+  };
+
   useEffect(() => {
-    setPackages(getStoredPackages());
-    setIsLoaded(true);
+    fetchPackages();
   }, []);
 
-  const handleDelete = (packageId: string) => {
+  const handleDelete = async (packageId: string) => {
     try {
-      const updatedPackages = packages.filter(
-        (item) => item.id !== packageId
+      const response = await fetch(
+        `${API_URL}/api/packages/${packageId}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
       );
 
-      savePackages(updatedPackages);
-      setPackages(updatedPackages);
-      setDeleteId(null);
+      const result = await response.json();
 
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to delete package");
+      }
+
+      setPackages((previous) =>
+        previous.filter((item) => item.id !== packageId)
+      );
+
+      setDeleteId(null);
       toast.success("Package deleted successfully!");
-    } catch {
-      toast.error("Unable to delete package.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to delete package"
+      );
     }
   };
 
@@ -95,9 +135,7 @@ const ManagerPackages = () => {
                   type="button"
                   className="manager-delete-button"
                   onClick={() =>
-                    setDeleteId(
-                      deleteId === item.id ? null : item.id
-                    )
+                    setDeleteId(deleteId === item.id ? null : item.id)
                   }
                 >
                   Delete

@@ -3,11 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import {
-  CateringPackage,
-  getStoredPackages,
-  savePackages,
-} from "@/data/cateringPackages";
+
+const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 const CreatePackageForm = () => {
   const router = useRouter();
@@ -19,6 +16,8 @@ const CreatePackageForm = () => {
     minGuests: "",
     description: "",
   });
+
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -33,29 +32,42 @@ const CreatePackageForm = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
-      const newPackage: CateringPackage = {
-        id: Date.now().toString(),
-        name: formData.name.trim(),
-        category: formData.category,
-        price: Number(formData.price),
-        minGuests: Number(formData.minGuests),
-        description: formData.description.trim(),
-        status: "Active",
-      };
+      setLoading(true);
 
-      const packages = getStoredPackages();
+      const response = await fetch(`${API_URL}/api/packages`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          id: `CP-${Date.now()}`,
+          name: formData.name.trim(),
+          category: formData.category,
+          price: Number(formData.price),
+          minGuests: Number(formData.minGuests),
+          description: formData.description.trim(),
+        }),
+      });
 
-      savePackages([...packages, newPackage]);
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to create package");
+      }
 
       toast.success("Package created successfully!");
-
       router.push("/dashboard/manager/packages");
-    } catch {
-      toast.error("Unable to create package.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to create package"
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -140,8 +152,12 @@ const CreatePackageForm = () => {
           />
         </div>
 
-        <button type="submit" className="manager-add-button">
-          Create Package
+        <button
+          type="submit"
+          className="manager-add-button"
+          disabled={loading}
+        >
+          {loading ? "Creating..." : "Create Package"}
         </button>
       </form>
     </section>

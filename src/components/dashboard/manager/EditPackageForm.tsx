@@ -1,18 +1,24 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import {
-  CateringPackage,
-  getStoredPackages,
-  savePackages,
-} from "@/data/cateringPackages";
+
+type CateringPackage = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  minGuests: number;
+  description: string;
+  status: "Active" | "Inactive";
+};
 
 type EditPackageFormProps = {
   packageId: string;
 };
+
+const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 export default function EditPackageForm({
   packageId,
@@ -21,18 +27,39 @@ export default function EditPackageForm({
 
   const [formData, setFormData] = useState<CateringPackage | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const packages = getStoredPackages();
-    const selectedPackage = packages.find(
-      (item) => item.id === packageId
-    );
+    const fetchPackage = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/packages/manage`, {
+          credentials: "include",
+        });
 
-    if (selectedPackage) {
-      setFormData(selectedPackage);
-    } else {
-      setNotFound(true);
-    }
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Unable to load package");
+        }
+
+        const selectedPackage = (result.data || []).find(
+          (item: CateringPackage) => item.id === packageId
+        );
+
+        if (selectedPackage) {
+          setFormData(selectedPackage);
+        } else {
+          setNotFound(true);
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Unable to load package"
+        );
+        setNotFound(true);
+      }
+    };
+
+    fetchPackage();
   }, [packageId]);
 
   const handleChange = (
@@ -55,24 +82,68 @@ export default function EditPackageForm({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!formData) return;
 
     try {
-      const packages = getStoredPackages();
+      setLoading(true);
 
-      const updatedPackages = packages.map((item) =>
-        item.id === packageId ? formData : item
+      const response = await fetch(
+        `${API_URL}/api/packages/${packageId}`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: formData.name.trim(),
+            category: formData.category,
+            price: formData.price,
+            minGuests: formData.minGuests,
+            description: formData.description.trim(),
+          }),
+        }
       );
 
-      savePackages(updatedPackages);
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to update package");
+      }
+
+      if (result.data.status !== formData.status) {
+        const statusResponse = await fetch(
+          `${API_URL}/api/packages/${packageId}/status`,
+          {
+            method: "PATCH",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ status: formData.status }),
+          }
+        );
+
+        const statusResult = await statusResponse.json();
+
+        if (!statusResponse.ok) {
+          throw new Error(
+            statusResult.message || "Unable to update package status"
+          );
+        }
+      }
 
       toast.success("Package updated successfully!");
       router.push("/dashboard/manager/packages");
-    } catch {
-      toast.error("Unable to update package.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to update package"
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -185,8 +256,12 @@ export default function EditPackageForm({
           />
         </div>
 
-        <button type="submit" className="manager-add-button">
-          Update Package
+        <button
+          type="submit"
+          className="manager-add-button"
+          disabled={loading}
+        >
+          {loading ? "Updating..." : "Update Package"}
         </button>
       </form>
     </section>
