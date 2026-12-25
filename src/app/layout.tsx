@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
+import AIChat from "@/components/AIChat";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,6 +19,8 @@ export default function RootLayout({
     <html lang="en">
       <body>
         {children}
+
+        <AIChat />
 
         <Toaster
           position="top-right"
