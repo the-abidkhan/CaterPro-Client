@@ -16,6 +16,14 @@ type MenuItem = {
   category: string;
 };
 
+type PackageManager = {
+  id: string;
+  name?: string;
+  email?: string;
+  image?: string;
+  phone?: string;
+};
+
 type CateringPackage = {
   id: string;
   name: string;
@@ -26,6 +34,7 @@ type CateringPackage = {
   image?: string;
   additionalInfo?: string;
   menuItems?: MenuItem[];
+  manager?: PackageManager | null;
 };
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
@@ -75,9 +84,7 @@ const PackageDetailsPage = () => {
   }, [id]);
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement
-    >
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
 
@@ -87,9 +94,7 @@ const PackageDetailsPage = () => {
     }));
   };
 
-  const handleBooking = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleBooking = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!selectedPackage) return;
@@ -118,8 +123,7 @@ const PackageDetailsPage = () => {
           date: bookingData.date,
           location: bookingData.location.trim(),
           guests,
-          specialRequirements:
-            bookingData.specialRequirements.trim(),
+          specialRequirements: bookingData.specialRequirements.trim(),
         }),
       });
 
@@ -176,6 +180,8 @@ const PackageDetailsPage = () => {
       </>
     );
   }
+
+  const manager = selectedPackage.manager;
 
   return (
     <>
@@ -242,6 +248,64 @@ const PackageDetailsPage = () => {
               </div>
             </div>
 
+            {/* Manager Information */}
+            <div
+              className="package-card"
+              style={{ marginTop: "35px", padding: "30px" }}
+            >
+              <div className="package-info">
+                <p className="section-label">PACKAGE PROVIDER</p>
+                <h2>Manager Information</h2>
+
+                {manager ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "20px",
+                      flexWrap: "wrap",
+                      marginTop: "20px",
+                    }}
+                  >
+                    <img
+                      src={
+                        manager.image ||
+                        "https://ui-avatars.com/api/?name=Manager&background=173D32&color=fff"
+                      }
+                      alt={manager.name || "Manager"}
+                      style={{
+                        width: "85px",
+                        height: "85px",
+                        borderRadius: "50%",
+                        objectFit: "cover",
+                      }}
+                    />
+
+                    <div>
+                      <h3>{manager.name || "CaterPro Manager"}</h3>
+
+                      {manager.email && (
+                        <p style={{ marginTop: "8px" }}>
+                          <strong>Email:</strong> {manager.email}
+                        </p>
+                      )}
+
+                      {manager.phone && (
+                        <p style={{ marginTop: "6px" }}>
+                          <strong>Phone:</strong> {manager.phone}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <p style={{ marginTop: "15px" }}>
+                    Manager information is not available yet.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Package Menu */}
             <div style={{ marginTop: "50px" }}>
               <p className="section-label">WHAT'S INCLUDED</p>
               <h2>Package Menu</h2>
@@ -283,6 +347,7 @@ const PackageDetailsPage = () => {
               )}
             </div>
 
+            {/* Booking Form */}
             <div
               id="booking"
               className="package-card"
@@ -367,14 +432,12 @@ const PackageDetailsPage = () => {
                   </div>
 
                   {bookingData.guests &&
-                    Number(bookingData.guests) >=
-                      selectedPackage.minGuests && (
+                    Number(bookingData.guests) >= selectedPackage.minGuests && (
                       <div style={{ marginBottom: "20px" }}>
                         <strong>Estimated Amount: </strong>
                         ৳
                         {(
-                          selectedPackage.price *
-                          Number(bookingData.guests)
+                          selectedPackage.price * Number(bookingData.guests)
                         ).toLocaleString()}
                         <p style={{ fontSize: "13px", marginTop: "5px" }}>
                           Final amount will be calculated by the server.
