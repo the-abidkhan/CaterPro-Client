@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import toast from "react-hot-toast";
 
 interface Booking {
@@ -14,8 +15,6 @@ interface Booking {
   status: string;
   eventStatus?: string;
   paymentStatus?: string;
-  customer?: string;
-  createdAt?: string;
 }
 
 interface BookingResponse {
@@ -44,7 +43,6 @@ const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 const CustomerBookings = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [selectedBooking, setSelectedBooking] = useState<string | null>(null);
-  const [detailsBooking, setDetailsBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
   const [payingBooking, setPayingBooking] = useState<string | null>(null);
@@ -193,6 +191,7 @@ const CustomerBookings = () => {
               <>
                 {bookings.map((booking) => {
                   const status = getStatus(booking);
+
                   const canPay =
                     booking.status === "Confirmed" &&
                     booking.eventStatus === "Completed" &&
@@ -221,13 +220,12 @@ const CustomerBookings = () => {
 
                       <td>
                         <div className="manager-booking-actions">
-                          <button
-                            type="button"
+                          <Link
+                            href={`/dashboard/customer/bookings/${booking.id}`}
                             className="booking-cancel-button"
-                            onClick={() => setDetailsBooking(booking)}
                           >
                             Details
-                          </button>
+                          </Link>
 
                           {canPay ? (
                             <button
@@ -265,39 +263,6 @@ const CustomerBookings = () => {
           </tbody>
         </table>
       </div>
-
-      {detailsBooking && (
-        <div className="booking-cancel-confirmation">
-          <div>
-            <h3>Booking Details</h3>
-            <p><strong>Booking ID:</strong> {detailsBooking.id}</p>
-            <p><strong>Event:</strong> {detailsBooking.event}</p>
-            <p><strong>Package:</strong> {detailsBooking.package}</p>
-            <p><strong>Event Date:</strong> {detailsBooking.date}</p>
-            <p><strong>Guests:</strong> {detailsBooking.guests}</p>
-            <p><strong>Amount:</strong> {getAmount(detailsBooking.amount)}</p>
-            <p><strong>Booking Status:</strong> {detailsBooking.status}</p>
-            <p>
-              <strong>Event Progress:</strong>{" "}
-              {detailsBooking.eventStatus || "Not started"}
-            </p>
-            <p>
-              <strong>Payment Status:</strong>{" "}
-              {detailsBooking.paymentStatus || "Unpaid"}
-            </p>
-          </div>
-
-          <div className="booking-cancel-actions">
-            <button
-              type="button"
-              className="booking-keep-button"
-              onClick={() => setDetailsBooking(null)}
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
 
       {selectedBooking && (
         <div className="booking-cancel-confirmation">
