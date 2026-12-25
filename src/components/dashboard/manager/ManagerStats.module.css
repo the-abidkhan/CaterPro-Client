@@ -1,0 +1,207 @@
+.analyticsContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+.loading,
+.error {
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #eee9df;
+  border-radius: 10px;
+  color: #173d32;
+  text-align: center;
+}
+
+.error button {
+  margin-top: 12px;
+  padding: 10px 18px;
+  background: #173d32;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.revenueGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.revenueCard {
+  padding: 25px;
+  background: #fff;
+  border: 1px solid rgba(198, 161, 91, 0.2);
+  border-radius: 10px;
+}
+
+.revenueCard > span {
+  color: #777;
+  font-size: 12px;
+}
+
+.revenueCard h3 {
+  margin: 15px 0 8px;
+  color: #173d32;
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: normal;
+}
+
+.revenueCard p {
+  color: #888;
+  font-size: 11px;
+}
+
+.analyticsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.analyticsCard {
+  min-width: 0;
+  padding: 25px;
+  background: #fff;
+  border: 1px solid rgba(198, 161, 91, 0.2);
+  border-radius: 10px;
+}
+
+.sectionHeading {
+  margin-bottom: 25px;
+}
+
+.sectionHeading h3 {
+  color: #173d32;
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: normal;
+  margin-bottom: 7px;
+}
+
+.sectionHeading p {
+  color: #888;
+  font-size: 12px;
+}
+
+.statusList,
+.popularList {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.statusInfo {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  color: #555;
+  font-size: 12px;
+}
+
+.statusInfo strong {
+  color: #173d32;
+}
+
+.progressTrack {
+  height: 8px;
+  overflow: hidden;
+  background: #f1eee7;
+  border-radius: 10px;
+}
+
+.progressBar {
+  height: 100%;
+  background: #c6a15b;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.popularItem {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #f0ede6;
+}
+
+.popularItem:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.popularRank {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(198, 161, 91, 0.15);
+  color: #173d32;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.popularDetails {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.popularDetails strong {
+  overflow: hidden;
+  color: #242424;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.popularDetails span {
+  color: #888;
+  font-size: 11px;
+}
+
+.popularCount {
+  color: #173d32;
+  font-size: 14px;
+}
+
+.empty {
+  padding: 20px 0;
+  color: #888;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .revenueGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analyticsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .revenueGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .revenueCard,
+  .analyticsCard {
+    padding: 19px;
+  }
+
+  .revenueCard h3 {
+    font-size: 24px;
+  }
+}
