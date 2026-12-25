@@ -14,6 +14,8 @@ interface Booking {
   status: string;
   eventStatus?: string;
   paymentStatus?: string;
+  customer?: string;
+  createdAt?: string;
 }
 
 interface BookingResponse {
@@ -37,9 +39,12 @@ interface CheckoutResponse {
   };
 }
 
+const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
+
 const CustomerBookings = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [selectedBooking, setSelectedBooking] = useState<string | null>(null);
+  const [detailsBooking, setDetailsBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
   const [payingBooking, setPayingBooking] = useState<string | null>(null);
@@ -47,7 +52,7 @@ const CustomerBookings = () => {
   const fetchBookings = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/customer/bookings`,
+        `${API_URL}/api/customer/bookings`,
         { credentials: "include" }
       );
 
@@ -57,7 +62,7 @@ const CustomerBookings = () => {
         throw new Error(result.message || "Failed to load bookings");
       }
 
-      setBookings(result.data);
+      setBookings(result.data || []);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not load bookings"
@@ -89,7 +94,7 @@ const CustomerBookings = () => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/payment/checkout`,
+        `${API_URL}/api/payment/checkout`,
         {
           method: "POST",
           headers: {
@@ -124,7 +129,7 @@ const CustomerBookings = () => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/customer/bookings/${bookingId}/cancel`,
+        `${API_URL}/api/customer/bookings/${bookingId}/cancel`,
         {
           method: "PATCH",
           credentials: "include",
@@ -215,28 +220,36 @@ const CustomerBookings = () => {
                       </td>
 
                       <td>
-                        {canPay ? (
+                        <div className="manager-booking-actions">
                           <button
                             type="button"
                             className="booking-cancel-button"
-                            onClick={() => handlePayment(booking.id)}
-                            disabled={payingBooking !== null}
+                            onClick={() => setDetailsBooking(booking)}
                           >
-                            {payingBooking === booking.id
-                              ? "Redirecting..."
-                              : "Pay Now"}
+                            Details
                           </button>
-                        ) : booking.status === "Pending" ? (
-                          <button
-                            type="button"
-                            className="booking-cancel-button"
-                            onClick={() => setSelectedBooking(booking.id)}
-                          >
-                            Cancel
-                          </button>
-                        ) : (
-                          <span className="booking-no-action">—</span>
-                        )}
+
+                          {canPay ? (
+                            <button
+                              type="button"
+                              className="booking-cancel-button"
+                              onClick={() => handlePayment(booking.id)}
+                              disabled={payingBooking !== null}
+                            >
+                              {payingBooking === booking.id
+                                ? "Redirecting..."
+                                : "Pay Now"}
+                            </button>
+                          ) : booking.status === "Pending" ? (
+                            <button
+                              type="button"
+                              className="booking-cancel-button"
+                              onClick={() => setSelectedBooking(booking.id)}
+                            >
+                              Cancel
+                            </button>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -252,6 +265,39 @@ const CustomerBookings = () => {
           </tbody>
         </table>
       </div>
+
+      {detailsBooking && (
+        <div className="booking-cancel-confirmation">
+          <div>
+            <h3>Booking Details</h3>
+            <p><strong>Booking ID:</strong> {detailsBooking.id}</p>
+            <p><strong>Event:</strong> {detailsBooking.event}</p>
+            <p><strong>Package:</strong> {detailsBooking.package}</p>
+            <p><strong>Event Date:</strong> {detailsBooking.date}</p>
+            <p><strong>Guests:</strong> {detailsBooking.guests}</p>
+            <p><strong>Amount:</strong> {getAmount(detailsBooking.amount)}</p>
+            <p><strong>Booking Status:</strong> {detailsBooking.status}</p>
+            <p>
+              <strong>Event Progress:</strong>{" "}
+              {detailsBooking.eventStatus || "Not started"}
+            </p>
+            <p>
+              <strong>Payment Status:</strong>{" "}
+              {detailsBooking.paymentStatus || "Unpaid"}
+            </p>
+          </div>
+
+          <div className="booking-cancel-actions">
+            <button
+              type="button"
+              className="booking-keep-button"
+              onClick={() => setDetailsBooking(null)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
 
       {selectedBooking && (
         <div className="booking-cancel-confirmation">

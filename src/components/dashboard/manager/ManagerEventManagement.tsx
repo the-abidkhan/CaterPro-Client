@@ -3,38 +3,104 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import {
-  getStoredBookings,
-  ManagerBooking,
-  saveBookings,
-} from "@/data/managerBookings";
+
+interface ManagerBooking {
+  id: string;
+  customer: string;
+  event: string;
+  package: string;
+  date: string;
+  guests: number;
+  status: string;
+  eventStatus?: "Confirmed" | "Preparation" | "In Progress" | "Completed";
+}
+
+interface BookingResponse {
+  success: boolean;
+  message: string;
+  data: ManagerBooking[];
+}
+
+interface SingleBookingResponse {
+  success: boolean;
+  message: string;
+  data: ManagerBooking;
+}
+
+const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 const ManagerEventManagement = () => {
   const [bookings, setBookings] = useState<ManagerBooking[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const fetchEvents = async () => {
+    try {
+      const response = await fetch(
+        `${API_URL}/api/bookings?page=1&limit=100&sort=newest`,
+        { credentials: "include" }
+      );
+
+      const result: BookingResponse = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to load events");
+      }
+
+      setBookings(result.data || []);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to load events"
+      );
+    } finally {
+      setIsLoaded(true);
+    }
+  };
 
   useEffect(() => {
-    setBookings(getStoredBookings());
-    setIsLoaded(true);
+    fetchEvents();
   }, []);
 
-  const handleStatusChange = (
+  const handleStatusChange = async (
     bookingId: string,
     eventStatus: NonNullable<ManagerBooking["eventStatus"]>
   ) => {
     try {
-      const updatedBookings = bookings.map((booking) =>
-        booking.id === bookingId
-          ? { ...booking, eventStatus }
-          : booking
+      setUpdatingId(bookingId);
+
+      const response = await fetch(
+        `${API_URL}/api/bookings/${bookingId}/event-status`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ eventStatus }),
+        }
       );
 
-      saveBookings(updatedBookings);
-      setBookings(updatedBookings);
+      const result: SingleBookingResponse = await response.json();
 
-      toast.success("Event status updated!");
-    } catch {
-      toast.error("Unable to update event status.");
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to update event status");
+      }
+
+      setBookings((currentBookings) =>
+        currentBookings.map((booking) =>
+          booking.id === bookingId ? result.data : booking
+        )
+      );
+
+      toast.success("Event status updated successfully!");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to update event status"
+      );
+    } finally {
+      setUpdatingId(null);
     }
   };
 
@@ -54,9 +120,7 @@ const ManagerEventManagement = () => {
           <p>Track and manage your confirmed catering events.</p>
         </div>
 
-        <span className="bookings-count">
-          {events.length} Events
-        </span>
+        <span className="bookings-count">{events.length} Events</span>
       </div>
 
       {events.length === 0 ? (
@@ -79,7 +143,9 @@ const ManagerEventManagement = () => {
 
               <div className="manager-event-status">
                 <span
-                  className={`booking-status ${(event.eventStatus || "Confirmed").toLowerCase().replaceAll(" ", "-")}`}
+                  className={`booking-status ${(event.eventStatus || "Confirmed")
+                    .toLowerCase()
+                    .replaceAll(" ", "-")}`}
                 >
                   {event.eventStatus || "Confirmed"}
                 </span>
@@ -91,6 +157,7 @@ const ManagerEventManagement = () => {
                 <select
                   id={`event-status-${event.id}`}
                   value={event.eventStatus || "Confirmed"}
+                  disabled={updatingId !== null}
                   onChange={(e) =>
                     handleStatusChange(
                       event.id,
@@ -105,6 +172,8 @@ const ManagerEventManagement = () => {
                   <option value="In Progress">In Progress</option>
                   <option value="Completed">Completed</option>
                 </select>
+
+                {updatingId === event.id && <small>Updating...</small>}
               </div>
             </div>
           ))}
