@@ -30,6 +30,7 @@ export default function AIChat() {
   const [isLoading, setIsLoading] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const requestLock = useRef(false);
 
   const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
@@ -42,7 +43,7 @@ export default function AIChat() {
 
     const trimmedMessage = message.trim();
 
-    if (!trimmedMessage || isLoading) {
+    if (!trimmedMessage || requestLock.current) {
       return;
     }
 
@@ -51,11 +52,14 @@ export default function AIChat() {
       return;
     }
 
+    requestLock.current = true;
+
     const userMessage: ChatMessage = {
       role: "user",
       content: trimmedMessage,
     };
 
+    // Only successful conversation history is sent.
     const previousHistory = messages.slice(1);
 
     setMessages((previous) => [...previous, userMessage]);
@@ -80,7 +84,9 @@ export default function AIChat() {
       const result: ChatResponse = await response.json();
 
       if (!response.ok || !result.success || !result.data?.answer) {
-        throw new Error(result.message || "Could not get an AI response.");
+        throw new Error(
+          result.message || "Could not get an AI response."
+        );
       }
 
       setMessages((previous) => [
@@ -91,6 +97,22 @@ export default function AIChat() {
         },
       ]);
     } catch (error) {
+      // Remove the failed question from chat history.
+      setMessages((previous) => {
+        const updatedMessages = [...previous];
+
+        const lastMessage = updatedMessages[updatedMessages.length - 1];
+
+        if (
+          lastMessage?.role === "user" &&
+          lastMessage.content === trimmedMessage
+        ) {
+          updatedMessages.pop();
+        }
+
+        return updatedMessages;
+      });
+
       const errorMessage =
         error instanceof Error
           ? error.message
@@ -98,6 +120,7 @@ export default function AIChat() {
 
       toast.error(errorMessage);
     } finally {
+      requestLock.current = false;
       setIsLoading(false);
     }
   };
@@ -251,7 +274,7 @@ export default function AIChat() {
                 opacity: isLoading || !message.trim() ? 0.6 : 1,
               }}
             >
-              Send
+              {isLoading ? "..." : "Send"}
             </button>
           </form>
         </div>
