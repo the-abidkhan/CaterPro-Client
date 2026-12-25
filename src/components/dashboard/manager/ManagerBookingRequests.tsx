@@ -11,7 +11,6 @@ type ManagerBooking = {
   date: string;
   guests: number;
   status: "Pending" | "Confirmed" | "Rejected" | "Cancelled";
-  eventStatus?: string;
 };
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
@@ -24,7 +23,7 @@ const ManagerBookingRequests = () => {
   const fetchBookings = async () => {
     try {
       const response = await fetch(
-        `${API_URL}/api/bookings?limit=100&sort=newest`,
+        `${API_URL}/api/bookings?page=1&limit=100&sort=newest`,
         {
           credentials: "include",
         }
@@ -33,13 +32,15 @@ const ManagerBookingRequests = () => {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Unable to load bookings");
+        throw new Error(result.message || "Unable to load booking requests");
       }
 
       setBookings(result.data || []);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Unable to load bookings"
+        error instanceof Error
+          ? error.message
+          : "Unable to load booking requests"
       );
     } finally {
       setIsLoaded(true);
@@ -72,12 +73,16 @@ const ManagerBookingRequests = () => {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Unable to update booking");
+        throw new Error(
+          result.message || "Unable to update booking request"
+        );
       }
 
       setBookings((previousBookings) =>
         previousBookings.map((booking) =>
-          booking.id === bookingId ? result.data : booking
+          booking.id === bookingId
+            ? { ...booking, status: result.data.status }
+            : booking
         )
       );
 
@@ -176,7 +181,7 @@ const ManagerBookingRequests = () => {
                           handleBookingAction(booking.id, "Rejected")
                         }
                       >
-                        {updatingId === booking.id ? "Updating..." : "Reject"}
+                        Reject
                       </button>
                     </div>
                   ) : (
