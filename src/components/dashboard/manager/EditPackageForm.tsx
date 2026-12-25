@@ -1,8 +1,17 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+
+type MenuItem = {
+  id: string;
+  name: string;
+  image?: string;
+  description: string;
+  category: string;
+};
 
 type CateringPackage = {
   id: string;
@@ -11,6 +20,9 @@ type CateringPackage = {
   price: number;
   minGuests: number;
   description: string;
+  image?: string;
+  additionalInfo?: string;
+  menuItems?: MenuItem[];
   status: "Active" | "Inactive";
 };
 
@@ -47,7 +59,12 @@ export default function EditPackageForm({
         );
 
         if (selectedPackage) {
-          setFormData(selectedPackage);
+          setFormData({
+            ...selectedPackage,
+            image: selectedPackage.image || "",
+            additionalInfo: selectedPackage.additionalInfo || "",
+            menuItems: selectedPackage.menuItems || [],
+          });
         } else {
           setNotFound(true);
         }
@@ -69,14 +86,64 @@ export default function EditPackageForm({
   ) => {
     const { name, value } = e.target;
 
-    setFormData((previousData) =>
-      previousData
+    setFormData((previous) =>
+      previous
         ? {
-            ...previousData,
+            ...previous,
             [name]:
               name === "price" || name === "minGuests"
                 ? Number(value)
                 : value,
+          }
+        : null
+    );
+  };
+
+  const handleMenuChange = (
+    index: number,
+    field: keyof MenuItem,
+    value: string
+  ) => {
+    setFormData((previous) =>
+      previous
+        ? {
+            ...previous,
+            menuItems: (previous.menuItems || []).map((item, itemIndex) =>
+              itemIndex === index ? { ...item, [field]: value } : item
+            ),
+          }
+        : null
+    );
+  };
+
+  const addMenuItem = () => {
+    setFormData((previous) =>
+      previous
+        ? {
+            ...previous,
+            menuItems: [
+              ...(previous.menuItems || []),
+              {
+                id: `${Date.now()}`,
+                name: "",
+                image: "",
+                description: "",
+                category: "Main Course",
+              },
+            ],
+          }
+        : null
+    );
+  };
+
+  const removeMenuItem = (index: number) => {
+    setFormData((previous) =>
+      previous
+        ? {
+            ...previous,
+            menuItems: (previous.menuItems || []).filter(
+              (_, itemIndex) => itemIndex !== index
+            ),
           }
         : null
     );
@@ -87,26 +154,44 @@ export default function EditPackageForm({
 
     if (!formData) return;
 
+    if (
+      (formData.menuItems || []).some(
+        (item) =>
+          !item.name.trim() ||
+          !item.description.trim() ||
+          !item.category.trim()
+      )
+    ) {
+      toast.error("Complete all required menu item fields");
+      return;
+    }
+
     try {
       setLoading(true);
 
-      const response = await fetch(
-        `${API_URL}/api/packages/${packageId}`,
-        {
-          method: "PATCH",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: formData.name.trim(),
-            category: formData.category,
-            price: formData.price,
-            minGuests: formData.minGuests,
-            description: formData.description.trim(),
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/packages/${packageId}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          category: formData.category,
+          price: formData.price,
+          minGuests: formData.minGuests,
+          description: formData.description.trim(),
+          image: formData.image || "",
+          additionalInfo: formData.additionalInfo || "",
+          menuItems: (formData.menuItems || []).map((item) => ({
+            ...item,
+            name: item.name.trim(),
+            description: item.description.trim(),
+            category: item.category.trim(),
+            image: item.image || "",
+          })),
+        }),
+      });
 
       const result = await response.json();
 
@@ -171,7 +256,7 @@ export default function EditPackageForm({
       <div className="dashboard-section-heading">
         <div>
           <h2>Edit Package</h2>
-          <p>Update your catering package information.</p>
+          <p>Update package details and its menu items.</p>
         </div>
       </div>
 
@@ -181,7 +266,6 @@ export default function EditPackageForm({
           <input
             id="edit-name"
             name="name"
-            type="text"
             value={formData.name}
             onChange={handleChange}
             required
@@ -249,11 +333,115 @@ export default function EditPackageForm({
           <textarea
             id="edit-description"
             name="description"
-            rows={5}
+            rows={4}
             value={formData.description}
             onChange={handleChange}
             required
           />
+        </div>
+
+        <div className="package-form-group package-description-group">
+          <label htmlFor="edit-image">Package Image URL</label>
+          <input
+            id="edit-image"
+            name="image"
+            type="url"
+            value={formData.image || ""}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="package-form-group package-description-group">
+          <label htmlFor="edit-additional">Additional Information</label>
+          <textarea
+            id="edit-additional"
+            name="additionalInfo"
+            rows={3}
+            value={formData.additionalInfo || ""}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="package-form-group package-description-group">
+          <h3 className="text-lg font-semibold">Package Menu Items</h3>
+
+          {(formData.menuItems || []).map((item, index) => (
+            <div
+              key={item.id || index}
+              className="mb-5 rounded-lg border border-gray-200 p-4"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <h4 className="font-semibold">Menu Item {index + 1}</h4>
+
+                <button
+                  type="button"
+                  onClick={() => removeMenuItem(index)}
+                  className="text-sm font-medium text-red-600"
+                >
+                  Remove
+                </button>
+              </div>
+
+              <div className="mb-3">
+                <label>Item Name</label>
+                <input
+                  value={item.name}
+                  onChange={(e) =>
+                    handleMenuChange(index, "name", e.target.value)
+                  }
+                  required
+                />
+              </div>
+
+              <div className="mb-3">
+                <label>Food Category</label>
+                <select
+                  value={item.category}
+                  onChange={(e) =>
+                    handleMenuChange(index, "category", e.target.value)
+                  }
+                >
+                  <option value="Main Course">Main Course</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Dessert">Dessert</option>
+                  <option value="Beverage">Beverage</option>
+                  <option value="Salad">Salad</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div className="mb-3">
+                <label>Item Description</label>
+                <textarea
+                  rows={2}
+                  value={item.description}
+                  onChange={(e) =>
+                    handleMenuChange(index, "description", e.target.value)
+                  }
+                  required
+                />
+              </div>
+
+              <div>
+                <label>Item Image URL (Optional)</label>
+                <input
+                  type="url"
+                  value={item.image || ""}
+                  onChange={(e) =>
+                    handleMenuChange(index, "image", e.target.value)
+                  }
+                />
+              </div>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            onClick={addMenuItem}
+            className="manager-add-button"
+          >
+            + Add Menu Item
+          </button>
         </div>
 
         <button

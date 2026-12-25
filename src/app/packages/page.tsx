@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import toast from "react-hot-toast";
@@ -12,6 +14,7 @@ type CateringPackage = {
   description: string;
   price: number;
   minGuests: number;
+  image?: string;
 };
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
@@ -87,8 +90,9 @@ const PackagesPage = () => {
                     <div className="package-image">
                       <img
                         src={
+                          item.image ||
                           packageImages[item.category] ||
-                          "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900"
+                          packageImages.Wedding
                         }
                         alt={item.name}
                       />
@@ -103,14 +107,18 @@ const PackagesPage = () => {
 
                       <p>{item.description}</p>
 
+                      <p className="mt-2 text-sm text-gray-500">
+                        Minimum {item.minGuests} guests
+                      </p>
+
                       <div className="package-bottom">
                         <span>
                           From ৳{item.price.toLocaleString()} / guest
                         </span>
 
-                        <a href={`/packages/${item.id}`}>
+                        <Link href={`/packages/${item.id}`}>
                           View Details →
-                        </a>
+                        </Link>
                       </div>
                     </div>
                   </article>

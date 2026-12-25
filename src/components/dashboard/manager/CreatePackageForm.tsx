@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -5,6 +6,14 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
+
+type MenuItem = {
+  id: string;
+  name: string;
+  image: string;
+  description: string;
+  category: string;
+};
 
 const CreatePackageForm = () => {
   const router = useRouter();
@@ -15,7 +24,19 @@ const CreatePackageForm = () => {
     price: "",
     minGuests: "",
     description: "",
+    image: "",
+    additionalInfo: "",
   });
+
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([
+    {
+      id: `${Date.now()}`,
+      name: "",
+      image: "",
+      description: "",
+      category: "Main Course",
+    },
+  ]);
 
   const [loading, setLoading] = useState(false);
 
@@ -26,14 +47,62 @@ const CreatePackageForm = () => {
   ) => {
     const { name, value } = e.target;
 
-    setFormData((previousData) => ({
-      ...previousData,
+    setFormData((previous) => ({
+      ...previous,
       [name]: value,
     }));
   };
 
+  const handleMenuChange = (
+    index: number,
+    field: keyof MenuItem,
+    value: string
+  ) => {
+    setMenuItems((previous) =>
+      previous.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const addMenuItem = () => {
+    setMenuItems((previous) => [
+      ...previous,
+      {
+        id: `${Date.now()}-${previous.length}`,
+        name: "",
+        image: "",
+        description: "",
+        category: "Main Course",
+      },
+    ]);
+  };
+
+  const removeMenuItem = (index: number) => {
+    setMenuItems((previous) =>
+      previous.filter((_, itemIndex) => itemIndex !== index)
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (menuItems.length === 0) {
+      toast.error("Add at least one menu item");
+      return;
+    }
+
+    if (
+      menuItems.some(
+        (item) =>
+          !item.name.trim() ||
+          !item.description.trim() ||
+          !item.category.trim()
+      )
+    ) {
+      toast.error("Complete all required menu item fields");
+      return;
+    }
 
     try {
       setLoading(true);
@@ -51,6 +120,15 @@ const CreatePackageForm = () => {
           price: Number(formData.price),
           minGuests: Number(formData.minGuests),
           description: formData.description.trim(),
+          image: formData.image.trim(),
+          additionalInfo: formData.additionalInfo.trim(),
+          menuItems: menuItems.map((item) => ({
+            ...item,
+            name: item.name.trim(),
+            description: item.description.trim(),
+            category: item.category.trim(),
+            image: item.image.trim(),
+          })),
         }),
       });
 
@@ -76,7 +154,7 @@ const CreatePackageForm = () => {
       <div className="dashboard-section-heading">
         <div>
           <h2>Create Package</h2>
-          <p>Add a new catering package to your business.</p>
+          <p>Add a catering package with its own menu.</p>
         </div>
       </div>
 
@@ -86,10 +164,9 @@ const CreatePackageForm = () => {
           <input
             id="name"
             name="name"
-            type="text"
-            placeholder="Example: Luxury Wedding"
             value={formData.name}
             onChange={handleChange}
+            placeholder="Example: Luxury Wedding"
             required
           />
         </div>
@@ -118,7 +195,6 @@ const CreatePackageForm = () => {
             name="price"
             type="number"
             min="1"
-            placeholder="Example: 1200"
             value={formData.price}
             onChange={handleChange}
             required
@@ -132,7 +208,6 @@ const CreatePackageForm = () => {
             name="minGuests"
             type="number"
             min="1"
-            placeholder="Example: 100"
             value={formData.minGuests}
             onChange={handleChange}
             required
@@ -144,12 +219,124 @@ const CreatePackageForm = () => {
           <textarea
             id="description"
             name="description"
-            rows={5}
-            placeholder="Describe your catering package..."
+            rows={4}
             value={formData.description}
             onChange={handleChange}
             required
           />
+        </div>
+
+        <div className="package-form-group package-description-group">
+          <label htmlFor="image">Package Image URL (Optional)</label>
+          <input
+            id="image"
+            name="image"
+            type="url"
+            value={formData.image}
+            onChange={handleChange}
+            placeholder="https://example.com/package.jpg"
+          />
+        </div>
+
+        <div className="package-form-group package-description-group">
+          <label htmlFor="additionalInfo">Additional Information</label>
+          <textarea
+            id="additionalInfo"
+            name="additionalInfo"
+            rows={3}
+            value={formData.additionalInfo}
+            onChange={handleChange}
+            placeholder="Serving details, facilities, terms..."
+          />
+        </div>
+
+        <div className="package-form-group package-description-group">
+          <h3 className="text-lg font-semibold">Package Menu Items</h3>
+          <p className="mb-4 text-sm text-gray-500">
+            Add the food items included in this package.
+          </p>
+
+          {menuItems.map((item, index) => (
+            <div
+              key={item.id}
+              className="mb-5 rounded-lg border border-gray-200 p-4"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <h4 className="font-semibold">Menu Item {index + 1}</h4>
+
+                <button
+                  type="button"
+                  onClick={() => removeMenuItem(index)}
+                  disabled={menuItems.length === 1}
+                  className="text-sm font-medium text-red-600 disabled:opacity-40"
+                >
+                  Remove
+                </button>
+              </div>
+
+              <div className="mb-3">
+                <label>Item Name</label>
+                <input
+                  value={item.name}
+                  onChange={(e) =>
+                    handleMenuChange(index, "name", e.target.value)
+                  }
+                  placeholder="Example: Chicken Roast"
+                  required
+                />
+              </div>
+
+              <div className="mb-3">
+                <label>Food Category</label>
+                <select
+                  value={item.category}
+                  onChange={(e) =>
+                    handleMenuChange(index, "category", e.target.value)
+                  }
+                >
+                  <option value="Main Course">Main Course</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Dessert">Dessert</option>
+                  <option value="Beverage">Beverage</option>
+                  <option value="Salad">Salad</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div className="mb-3">
+                <label>Item Description</label>
+                <textarea
+                  rows={2}
+                  value={item.description}
+                  onChange={(e) =>
+                    handleMenuChange(index, "description", e.target.value)
+                  }
+                  placeholder="Describe this food item..."
+                  required
+                />
+              </div>
+
+              <div>
+                <label>Item Image URL (Optional)</label>
+                <input
+                  type="url"
+                  value={item.image}
+                  onChange={(e) =>
+                    handleMenuChange(index, "image", e.target.value)
+                  }
+                  placeholder="https://example.com/food.jpg"
+                />
+              </div>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            onClick={addMenuItem}
+            className="manager-add-button"
+          >
+            + Add Menu Item
+          </button>
         </div>
 
         <button
