@@ -48,7 +48,8 @@ const RegisterForm = () => {
       }
 
       toast.success("Account created successfully!");
-      router.push("/dashboard/customer");
+
+      router.replace("/");
       router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");

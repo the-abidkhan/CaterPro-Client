@@ -6,8 +6,7 @@ import { authClient } from "@/lib/auth-client";
 
 const CustomerNavbar = () => {
   const { data: session, isPending } = authClient.useSession();
-
-  const name = session?.user?.name || "Customer";
+  const user = session?.user;
 
   return (
     <header className="dashboard-navbar">
@@ -18,12 +17,21 @@ const CustomerNavbar = () => {
 
       <div className="dashboard-navbar-actions">
         <Link href="/dashboard/customer/profile" className="dashboard-user">
-          <span className="dashboard-avatar">
-            {isPending ? "..." : name.trim().charAt(0).toUpperCase()}
-          </span>
+          {user?.image ? (
+            <img
+              src={user.image}
+              alt={user.name || "Customer"}
+              className="dashboard-avatar"
+              style={{ objectFit: "cover" }}
+            />
+          ) : (
+            <span className="dashboard-avatar">
+              {isPending ? "..." : user?.name?.charAt(0).toUpperCase() || "C"}
+            </span>
+          )}
 
           <span>
-            <strong>{isPending ? "Loading..." : name}</strong>
+            <strong>{isPending ? "Loading..." : user?.name || "Customer"}</strong>
             <small>Customer Account</small>
           </span>
         </Link>

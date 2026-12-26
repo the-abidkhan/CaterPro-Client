@@ -4,10 +4,32 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 
 const Navbar = () => {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
+
+  const role = (user as typeof user & { role?: string })?.role || "customer";
+
+  const dashboardPath =
+    role === "admin"
+      ? "/dashboard/admin"
+      : role === "manager"
+        ? "/dashboard/manager"
+        : "/dashboard/customer";
+
+  const roleLabel =
+    role === "admin"
+      ? "Administrator"
+      : role === "manager"
+        ? "Catering Manager"
+        : "Customer";
+
+  const closeMenu = () => setMenuOpen(false);
 
   const navItems = [
     { name: "Home", href: "/" },
@@ -16,9 +38,56 @@ const Navbar = () => {
     { name: "Contact", href: "/contact" },
   ];
 
-  const closeMenu = () => {
-    setMenuOpen(false);
-  };
+  const profileLink = (
+    <Link
+      href={dashboardPath}
+      className="nav-profile"
+      onClick={closeMenu}
+    >
+      {user?.image ? (
+        <img
+          src={user.image}
+          alt={user.name || "Profile"}
+          className="nav-profile-image"
+        />
+      ) : (
+        <span className="nav-profile-avatar">
+          {user?.name?.trim().charAt(0).toUpperCase() || "U"}
+        </span>
+      )}
+
+      <span className="nav-profile-info">
+        <strong>{user?.name || "My Account"}</strong>
+        <small>{roleLabel}</small>
+      </span>
+    </Link>
+  );
+
+  const authActions = (
+    <>
+      {!user && !isPending && (
+        <>
+          <Link href="/login" className="nav-link" onClick={closeMenu}>
+            Login
+          </Link>
+
+          <Link href="/register" className="nav-link" onClick={closeMenu}>
+            Register
+          </Link>
+        </>
+      )}
+
+      {user && profileLink}
+
+      <Link
+        href={user ? dashboardPath : "/login"}
+        className="nav-button"
+        onClick={closeMenu}
+      >
+        Book an Event
+      </Link>
+    </>
+  );
 
   return (
     <header className="navbar">
@@ -28,89 +97,31 @@ const Navbar = () => {
         </Link>
 
         <nav className={`nav-links ${menuOpen ? "menu-open" : ""}`}>
-          {navItems.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`nav-link ${isActive ? "active" : ""}`}
-                onClick={closeMenu}
-              >
-                {item.name}
-              </Link>
-            );
-          })}
-
-          <div className="mobile-nav-actions">
+          {navItems.map((item) => (
             <Link
-              href="/login"
+              key={item.href}
+              href={item.href}
               className={`nav-link ${
-                pathname.startsWith("/login") ? "active" : ""
+                pathname === item.href ? "active" : ""
               }`}
               onClick={closeMenu}
             >
-              Login
+              {item.name}
             </Link>
+          ))}
 
-            <Link
-              href="/register"
-              className={`nav-link ${
-                pathname.startsWith("/register") ? "active" : ""
-              }`}
-              onClick={closeMenu}
-            >
-              Register
-            </Link>
-
-            <Link
-              href="/packages"
-              className="nav-button"
-              onClick={closeMenu}
-            >
-              Book an Event
-            </Link>
-          </div>
+          <div className="mobile-nav-actions">{authActions}</div>
         </nav>
 
-        <div className="nav-actions">
-          <Link
-            href="/login"
-            className={`nav-link ${
-              pathname.startsWith("/login") ? "active" : ""
-            }`}
-          >
-            Login
-          </Link>
-
-          <Link
-            href="/register"
-            className={`nav-link ${
-              pathname.startsWith("/register") ? "active" : ""
-            }`}
-          >
-            Register
-          </Link>
-
-          <Link href="/packages" className="nav-button">
-            Book an Event
-          </Link>
-        </div>
+        <div className="nav-actions">{authActions}</div>
 
         <button
           type="button"
-          className={`menu-toggle ${menuOpen ? "open" : ""}`}
+          className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
+          aria-label="Toggle navigation menu"
         >
-          <span></span>
-          <span></span>
-          <span></span>
+          {menuOpen ? "✕" : "☰"}
         </button>
       </div>
     </header>

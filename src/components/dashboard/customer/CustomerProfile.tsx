@@ -4,76 +4,69 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
-import {
-  CustomerProfileData,
-  defaultCustomerProfile,
-  getStoredCustomerProfile,
-  saveCustomerProfile,
-} from "@/data/customerProfile";
 
 const CustomerProfile = () => {
   const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
 
-  const [profile, setProfile] = useState<CustomerProfileData>(
-    defaultCustomerProfile
-  );
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [location, setLocation] = useState("");
+  const [image, setImage] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const storedProfile = getStoredCustomerProfile();
-    const user = session?.user;
+    if (user) {
+      const profileUser = user as typeof user & {
+        phone?: string;
+        location?: string;
+      };
 
-    const phone = user
-      ? (user as typeof user & { phone?: string }).phone || storedProfile.phone
-      : storedProfile.phone;
+      setName(user.name || "");
+      setPhone(profileUser.phone || "");
+      setLocation(profileUser.location || "");
+      setImage(user.image || "");
+    }
+  }, [user]);
 
-    setProfile({
-      ...storedProfile,
-      name: user?.name || "",
-      email: user?.email || "",
-      phone,
-    });
-  }, [session]);
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    setProfile((previousProfile) => ({
-      ...previousProfile,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    if (!session?.user) {
+    if (!user) {
       toast.error("Please login to update your profile.");
       return;
     }
 
-    saveCustomerProfile({
-      ...profile,
-      name: session.user.name || "",
-      email: session.user.email || "",
-    });
+    try {
+      setSaving(true);
 
-    toast.success("Location updated successfully!");
+      const { error } = await authClient.updateUser({
+        name,
+        image: image || undefined,
+        phone,
+        location,
+      });
+
+      if (error) {
+        throw new Error(error.message || "Profile update failed.");
+      }
+
+      toast.success("Profile updated successfully!");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to update profile."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (isPending) {
-    return (
-      <section className="customer-profile-page">
-        Loading profile...
-      </section>
-    );
+    return <section className="customer-profile-page">Loading profile...</section>;
   }
 
-  if (!session?.user) {
-    return (
-      <section className="customer-profile-page">
-        Please login to view your profile.
-      </section>
-    );
+  if (!user) {
+    return <section className="customer-profile-page">Please login to view your profile.</section>;
   }
 
   return (
@@ -87,64 +80,87 @@ const CustomerProfile = () => {
 
       <div className="customer-profile-card">
         <div className="profile-card-header">
-          <div className="profile-large-avatar">
-            {profile.name.trim().charAt(0).toUpperCase() || "C"}
-          </div>
+          {image ? (
+            <img
+              src={image}
+              alt={name || "Customer"}
+              className="profile-large-avatar"
+              style={{ objectFit: "cover" }}
+            />
+          ) : (
+            <div className="profile-large-avatar">
+              {name.trim().charAt(0).toUpperCase() || "C"}
+            </div>
+          )}
 
           <div>
-            <h3>{profile.name || "Customer"}</h3>
+            <h3>{name || "Customer"}</h3>
             <p>Customer Account</p>
           </div>
         </div>
 
         <form className="customer-profile-form" onSubmit={handleSubmit}>
           <div className="profile-form-group">
-            <label htmlFor="name">Full Name</label>
+            <label htmlFor="customer-name">Full Name</label>
             <input
-              id="name"
-              name="name"
+              id="customer-name"
               type="text"
-              value={profile.name}
-              readOnly
-            />
-          </div>
-
-          <div className="profile-form-group">
-            <label htmlFor="email">Email Address</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              value={profile.email}
-              readOnly
-            />
-          </div>
-
-          <div className="profile-form-group">
-            <label htmlFor="phone">Phone Number</label>
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              value={profile.phone}
-              readOnly
-            />
-          </div>
-
-          <div className="profile-form-group">
-            <label htmlFor="location">Location</label>
-            <input
-              id="location"
-              name="location"
-              type="text"
-              value={profile.location}
-              onChange={handleChange}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
               required
             />
           </div>
 
-          <button type="submit" className="profile-save-button">
-            Save Location
+          <div className="profile-form-group">
+            <label htmlFor="customer-email">Email Address</label>
+            <input
+              id="customer-email"
+              type="email"
+              value={user.email || ""}
+              readOnly
+            />
+          </div>
+
+          <div className="profile-form-group">
+            <label htmlFor="customer-phone">Phone Number</label>
+            <input
+              id="customer-phone"
+              type="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="profile-form-group">
+            <label htmlFor="customer-location">Location</label>
+            <input
+              id="customer-location"
+              type="text"
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              placeholder="Enter your location"
+              required
+            />
+          </div>
+
+          <div className="profile-form-group">
+            <label htmlFor="customer-image">Profile Photo URL</label>
+            <input
+              id="customer-image"
+              type="url"
+              value={image}
+              onChange={(event) => setImage(event.target.value)}
+              placeholder="https://example.com/photo.jpg"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="profile-save-button"
+            disabled={saving}
+          >
+            {saving ? "Saving..." : "Save Changes"}
           </button>
         </form>
       </div>

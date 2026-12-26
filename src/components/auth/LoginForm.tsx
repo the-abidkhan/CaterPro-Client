@@ -20,7 +20,7 @@ const LoginForm = () => {
     try {
       setLoading(true);
 
-      const { data, error } = await authClient.signIn.email({
+      const { error } = await authClient.signIn.email({
         email,
         password,
       });
@@ -32,16 +32,7 @@ const LoginForm = () => {
 
       toast.success("Login successful!");
 
-      const role = data?.user?.role;
-
-      if (role === "admin") {
-        router.push("/dashboard/admin");
-      } else if (role === "manager") {
-        router.push("/dashboard/manager");
-      } else {
-        router.push("/dashboard/customer");
-      }
-
+      router.replace("/");
       router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");

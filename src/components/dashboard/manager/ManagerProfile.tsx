@@ -1,21 +1,73 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { authClient } from "@/lib/auth-client";
 
 export default function ManagerProfile() {
-  const [name, setName] = useState("John Manager");
-  const [email, setEmail] = useState("manager@example.com");
-  const [phone, setPhone] = useState("01700000000");
-  const [location, setLocation] = useState("Dhaka, Bangladesh");
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [location, setLocation] = useState("");
+  const [image, setImage] = useState("");
+  const [saving, setSaving] = useState(false);
 
-    toast.success("Profile preview updated!");
-    toast("Changes are not saved to the database yet.");
+  useEffect(() => {
+    if (user) {
+      const profileUser = user as typeof user & {
+        phone?: string;
+        location?: string;
+      };
+
+      setName(user.name || "");
+      setPhone(profileUser.phone || "");
+      setLocation(profileUser.location || "");
+      setImage(user.image || "");
+    }
+  }, [user]);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!user) {
+      toast.error("Please login first.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+
+      const { error } = await authClient.updateUser({
+        name,
+        image: image || undefined,
+        phone,
+        location,
+      });
+
+      if (error) {
+        throw new Error(error.message || "Profile update failed.");
+      }
+
+      toast.success("Profile updated successfully!");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to update profile."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
+
+  if (isPending) {
+    return <section className="manager-profile-page">Loading profile...</section>;
+  }
+
+  if (!user) {
+    return <section className="manager-profile-page">Please login to view your profile.</section>;
+  }
 
   return (
     <section className="manager-profile-page">
@@ -26,12 +78,21 @@ export default function ManagerProfile() {
 
       <div className="manager-profile-card">
         <div className="manager-profile-header">
-          <div className="manager-profile-avatar">
-            {name.charAt(0).toUpperCase()}
-          </div>
+          {image ? (
+            <img
+              src={image}
+              alt={name || "Manager"}
+              className="manager-profile-avatar"
+              style={{ objectFit: "cover" }}
+            />
+          ) : (
+            <div className="manager-profile-avatar">
+              {name.charAt(0).toUpperCase() || "M"}
+            </div>
+          )}
 
           <div>
-            <h2>{name}</h2>
+            <h2>{name || "Manager"}</h2>
             <p>Catering Manager</p>
           </div>
         </div>
@@ -43,7 +104,7 @@ export default function ManagerProfile() {
               id="manager-name"
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(event) => setName(event.target.value)}
               required
             />
           </div>
@@ -53,9 +114,8 @@ export default function ManagerProfile() {
             <input
               id="manager-email"
               type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
+              value={user.email || ""}
+              readOnly
             />
           </div>
 
@@ -65,7 +125,7 @@ export default function ManagerProfile() {
               id="manager-phone"
               type="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(event) => setPhone(event.target.value)}
               required
             />
           </div>
@@ -76,13 +136,28 @@ export default function ManagerProfile() {
               id="manager-location"
               type="text"
               value={location}
-              onChange={(e) => setLocation(e.target.value)}
+              onChange={(event) => setLocation(event.target.value)}
               required
             />
           </div>
 
-          <button type="submit" className="manager-profile-save">
-            Save Changes
+          <div className="manager-profile-field">
+            <label htmlFor="manager-image">Profile Photo URL</label>
+            <input
+              id="manager-image"
+              type="url"
+              value={image}
+              onChange={(event) => setImage(event.target.value)}
+              placeholder="https://example.com/photo.jpg"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="manager-profile-save"
+            disabled={saving}
+          >
+            {saving ? "Saving..." : "Save Changes"}
           </button>
         </form>
       </div>
