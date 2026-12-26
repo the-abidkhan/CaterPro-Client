@@ -16,7 +16,7 @@ const AdminNavbar = () => {
       </div>
 
       <div className="dashboard-navbar-actions">
-        <Link href="/dashboard/admin" className="dashboard-user">
+        <Link href="/dashboard/admin/profile" className="dashboard-user">
           {user?.image ? (
             <img
               src={user.image}
@@ -31,7 +31,9 @@ const AdminNavbar = () => {
           )}
 
           <span>
-            <strong>{isPending ? "Loading..." : user?.name || "Admin"}</strong>
+            <strong>
+              {isPending ? "Loading..." : user?.name || "Admin"}
+            </strong>
             <small>Platform Administrator</small>
           </span>
         </Link>

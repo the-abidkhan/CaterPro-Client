@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -14,6 +15,7 @@ const AdminSidebar = () => {
     { name: "Categories", href: "/dashboard/admin/categories" },
     { name: "Bookings", href: "/dashboard/admin/bookings" },
     { name: "Transactions", href: "/dashboard/admin/transactions" },
+    { name: "My Profile", href: "/dashboard/admin/profile" },
   ];
 
   return (
