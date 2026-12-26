@@ -2,10 +2,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 
 export default function ManagerProfile() {
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
 
@@ -14,6 +16,7 @@ export default function ManagerProfile() {
   const [location, setLocation] = useState("");
   const [image, setImage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -58,6 +61,25 @@ export default function ManagerProfile() {
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      setLoggingOut(true);
+
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        throw new Error(error.message || "Logout failed.");
+      }
+
+      toast.success("Logged out successfully!");
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Logout failed.");
+      setLoggingOut(false);
     }
   };
 
@@ -111,12 +133,7 @@ export default function ManagerProfile() {
 
           <div className="manager-profile-field">
             <label htmlFor="manager-email">Email Address</label>
-            <input
-              id="manager-email"
-              type="email"
-              value={user.email || ""}
-              readOnly
-            />
+            <input type="email" value={user.email || ""} readOnly />
           </div>
 
           <div className="manager-profile-field">
@@ -160,6 +177,15 @@ export default function ManagerProfile() {
             {saving ? "Saving..." : "Save Changes"}
           </button>
         </form>
+
+        <button
+          type="button"
+          className="profile-logout-button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+        >
+          {loggingOut ? "Logging Out..." : "Logout"}
+        </button>
       </div>
     </section>
   );

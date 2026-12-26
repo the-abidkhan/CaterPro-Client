@@ -2,10 +2,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 
 const CustomerProfile = () => {
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
 
@@ -14,6 +16,7 @@ const CustomerProfile = () => {
   const [location, setLocation] = useState("");
   const [image, setImage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -58,6 +61,25 @@ const CustomerProfile = () => {
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      setLoggingOut(true);
+
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        throw new Error(error.message || "Logout failed.");
+      }
+
+      toast.success("Logged out successfully!");
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Logout failed.");
+      setLoggingOut(false);
     }
   };
 
@@ -113,12 +135,7 @@ const CustomerProfile = () => {
 
           <div className="profile-form-group">
             <label htmlFor="customer-email">Email Address</label>
-            <input
-              id="customer-email"
-              type="email"
-              value={user.email || ""}
-              readOnly
-            />
+            <input type="email" value={user.email || ""} readOnly />
           </div>
 
           <div className="profile-form-group">
@@ -163,6 +180,15 @@ const CustomerProfile = () => {
             {saving ? "Saving..." : "Save Changes"}
           </button>
         </form>
+
+        <button
+          type="button"
+          className="profile-logout-button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+        >
+          {loggingOut ? "Logging Out..." : "Logout"}
+        </button>
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { FcGoogle } from "react-icons/fc";
 import { authClient } from "@/lib/auth-client";
 
 const RegisterForm = () => {
@@ -15,7 +16,10 @@ const RegisterForm = () => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const handleRegister = async (
     event: React.FormEvent<HTMLFormElement>
@@ -48,7 +52,6 @@ const RegisterForm = () => {
       }
 
       toast.success("Account created successfully!");
-
       router.replace("/");
       router.refresh();
     } catch {
@@ -57,6 +60,25 @@ const RegisterForm = () => {
       setLoading(false);
     }
   };
+
+  const handleGoogleRegister = async () => {
+  try {
+    setGoogleLoading(true);
+
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "http://localhost:3000/",
+    });
+
+    if (error) {
+      toast.error(error.message || "Google registration failed.");
+      setGoogleLoading(false);
+    }
+  } catch {
+    toast.error("Unable to continue with Google.");
+    setGoogleLoading(false);
+  }
+};;
 
   return (
     <div className="auth-card">
@@ -105,38 +127,74 @@ const RegisterForm = () => {
 
         <div className="form-group">
           <label htmlFor="password">Password</label>
-          <input
-            type="password"
-            id="password"
-            placeholder="Create a password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            minLength={8}
-          />
+
+          <div className="password-input-wrapper">
+            <input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              placeholder="Create a password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              minLength={8}
+            />
+
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
         </div>
 
         <div className="form-group">
           <label htmlFor="confirmPassword">Confirm Password</label>
-          <input
-            type="password"
-            id="confirmPassword"
-            placeholder="Confirm your password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            required
-            minLength={8}
-          />
+
+          <div className="password-input-wrapper">
+            <input
+              type={showConfirmPassword ? "text" : "password"}
+              id="confirmPassword"
+              placeholder="Confirm your password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              required
+              minLength={8}
+            />
+
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            >
+              {showConfirmPassword ? "Hide" : "Show"}
+            </button>
+          </div>
         </div>
 
         <button
           type="submit"
           className="primary-button auth-submit"
-          disabled={loading}
+          disabled={loading || googleLoading}
         >
           {loading ? "Creating Account..." : "Create Account"}
         </button>
       </form>
+
+      <div className="auth-divider">
+        <span>OR</span>
+      </div>
+
+      <button
+        type="button"
+        className="google-auth-button"
+        onClick={handleGoogleRegister}
+        disabled={loading || googleLoading}
+      >
+        <FcGoogle size={22} />
+        {googleLoading ? "Connecting..." : "Continue with Google"}
+      </button>
 
       <p className="auth-switch">
         Already have an account?{" "}

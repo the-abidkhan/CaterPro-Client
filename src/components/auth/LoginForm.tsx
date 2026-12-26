@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { FcGoogle } from "react-icons/fc";
 import { authClient } from "@/lib/auth-client";
 
 const LoginForm = () => {
@@ -12,7 +13,9 @@ const LoginForm = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -31,7 +34,6 @@ const LoginForm = () => {
       }
 
       toast.success("Login successful!");
-
       router.replace("/");
       router.refresh();
     } catch {
@@ -41,6 +43,24 @@ const LoginForm = () => {
     }
   };
 
+  const handleGoogleLogin = async () => {
+  try {
+    setGoogleLoading(true);
+
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "http://localhost:3000/",
+    });
+
+    if (error) {
+      toast.error(error.message || "Google login failed.");
+      setGoogleLoading(false);
+    }
+  } catch {
+    toast.error("Unable to login with Google.");
+    setGoogleLoading(false);
+  }
+};
   return (
     <div className="auth-card">
       <div className="auth-heading">
@@ -64,14 +84,25 @@ const LoginForm = () => {
 
         <div className="form-group">
           <label htmlFor="password">Password</label>
-          <input
-            type="password"
-            id="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
+
+          <div className="password-input-wrapper">
+            <input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
         </div>
 
         <div className="auth-options">
@@ -86,11 +117,25 @@ const LoginForm = () => {
         <button
           type="submit"
           className="primary-button auth-submit"
-          disabled={loading}
+          disabled={loading || googleLoading}
         >
           {loading ? "Signing In..." : "Sign In"}
         </button>
       </form>
+
+      <div className="auth-divider">
+        <span>OR</span>
+      </div>
+
+      <button
+        type="button"
+        className="google-auth-button"
+        onClick={handleGoogleLogin}
+        disabled={loading || googleLoading}
+      >
+        <FcGoogle size={22} />
+        {googleLoading ? "Connecting..." : "Continue with Google"}
+      </button>
 
       <p className="auth-switch">
         Don't have an account?{" "}
