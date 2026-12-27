@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# CaterPro Client
 
-## Getting Started
+CaterPro is a responsive catering service management platform that connects customers with catering managers and administrators.
 
-First, run the development server:
+## Technologies
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Better Auth
+- React Hot Toast
+- React Icons
+
+## Main Features
+
+- Responsive homepage and catering package browsing.
+- Package search, filtering, sorting, and pagination.
+- Package details and manager information.
+- Customer registration and login.
+- Google OAuth authentication.
+- Customer dashboard and booking management.
+- Booking cancellation and payment.
+- Manager dashboard and package management.
+- Manager booking and event management.
+- Admin dashboard and platform management.
+- AI Catering Assistant.
+- Toast notifications and loading states.
+
+## Installation
+
+```bash
+git clone [YOUR_CLIENT_REPOSITORY_URL]
+cd caterpro-client
+npm install
+```
+
+## Environment Variables
+
+Create `.env.local` in the project root.
+
+```env
+NEXT_PUBLIC_SERVER_URL=http://localhost:5000
+```
+
+For production, replace the URL with your deployed backend URL.
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Build production application |
+| `npm start` | Start production application |
+| `npm run lint` | Run ESLint |
+
+## Run Locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The frontend is designed for deployment on Vercel.
 
-## Learn More
+Set `NEXT_PUBLIC_SERVER_URL` in Vercel Environment Variables to the deployed backend URL.
 
-To learn more about Next.js, take a look at the following resources:
+## Project
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Project Name:** CaterPro
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Purpose:** Catering Service Management Platform
 
-## Deploy on Vercel
+**Frontend:** [YOUR_FRONTEND_LIVE_URL]
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Backend:** [YOUR_BACKEND_LIVE_URL]
