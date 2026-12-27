@@ -178,7 +178,7 @@ export default function AdminBookingList() {
                   <td className="p-4">{booking.date}</td>
                   <td className="p-4">{booking.guests}</td>
                   <td className="p-4 font-medium">
-                    ৳{booking.amount.toLocaleString()}
+                    ৳{booking.amount.toLocaleString("en-BD")}
                   </td>
 
                   <td className="p-4">

@@ -106,7 +106,7 @@ export default function AdminTransactionList() {
         <div className="rounded-xl border border-gray-200 bg-white p-5">
           <p className="text-sm text-gray-500">Total Paid Amount</p>
           <h3 className="mt-2 text-2xl font-bold text-green-700">
-            ৳{summary.totalPaidAmount.toLocaleString()}
+            ৳{summary.totalPaidAmount.toLocaleString("en-BD")}
           </h3>
         </div>
 
@@ -175,7 +175,7 @@ export default function AdminTransactionList() {
                   <td className="p-4">{payment.customer}</td>
                   <td className="p-4">{payment.event}</td>
                   <td className="p-4 font-semibold">
-                    ৳{payment.amount.toLocaleString()}
+                    ৳{payment.amount.toLocaleString("en-BD")}
                   </td>
                   <td className="p-4">{payment.method}</td>
                   <td className="p-4">
