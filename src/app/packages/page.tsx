@@ -20,88 +20,100 @@ type CateringPackage = {
 type Pagination = {
   currentPage: number;
   limit: number;
-  totalPackages: number;
+  total: number;
   totalPages: number;
 };
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 const packageImages: Record<string, string> = {
-  Wedding:
-    "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900",
-  Corporate:
-    "https://images.unsplash.com/photo-1511578314322-379afb476865?w=900",
-  Birthday:
-    "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900",
-  "Private Party":
-    "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900",
-  Outdoor:
-    "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900",
-  "Social Event":
-    "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900",
+  Wedding: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900",
+  Corporate: "https://images.unsplash.com/photo-1511578314322-379afb476865?w=900",
+  Birthday: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900",
+  "Private Party": "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=900",
+  Outdoor: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=900",
+  "Social Event": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900",
 };
 
 const PackagesPage = () => {
   const [packages, setPackages] = useState<CateringPackage[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
-  const [pagination, setPagination] = useState<Pagination | null>(null);
+  const [pagination, setPagination] = useState<Pagination>({
+    currentPage: 1,
+    limit: 9,
+    total: 0,
+    totalPages: 0,
+  });
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("newest");
-
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchPackages = async () => {
-      try {
+    const timer = setTimeout(() => {
+      const fetchPackages = async () => {
         setLoading(true);
 
-        const params = new URLSearchParams({
-          search,
-          category,
-          sort,
-          page: String(page),
-          limit: "9",
-        });
+        try {
+          const params = new URLSearchParams({
+            search,
+            category,
+            sort,
+            page: String(page),
+            limit: "9",
+          });
 
-        if (minPrice) params.set("minPrice", minPrice);
-        if (maxPrice) params.set("maxPrice", maxPrice);
+          const response = await fetch(
+            `${API_URL}/api/packages?${params.toString()}`
+          );
 
-        const response = await fetch(
-          `${API_URL}/api/packages?${params.toString()}`
-        );
+          const result = await response.json();
 
-        const result = await response.json();
+          if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to load packages");
+          }
 
-        if (!response.ok) {
-          throw new Error(result.message || "Unable to load packages");
+          setPackages(result.data || []);
+          setCategories(result.categories || []);
+          setPagination(
+            result.pagination || {
+              currentPage: 1,
+              limit: 9,
+              total: 0,
+              totalPages: 0,
+            }
+          );
+        } catch (error) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Unable to load packages"
+          );
+        } finally {
+          setLoading(false);
         }
+      };
 
-        setPackages(result.data || []);
-        setCategories(result.categories || []);
-        setPagination(result.pagination || null);
-      } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : "Unable to load packages"
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
+      fetchPackages();
+    }, 300);
 
-    fetchPackages();
-  }, [search, category, minPrice, maxPrice, sort, page]);
+    return () => clearTimeout(timer);
+  }, [search, category, sort, page]);
 
-  const resetFilters = () => {
-    setSearch("");
-    setCategory("");
-    setMinPrice("");
-    setMaxPrice("");
-    setSort("newest");
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const handleCategoryChange = (value: string) => {
+    setCategory(value);
+    setPage(1);
+  };
+
+  const handleSortChange = (value: string) => {
+    setSort(value);
     setPage(1);
   };
 
@@ -123,173 +135,173 @@ const PackagesPage = () => {
               </div>
             </div>
 
-            <div className="mb-8 grid grid-cols-1 gap-4 rounded-xl border border-[#e8e3d9] bg-white p-5 sm:grid-cols-2 lg:grid-cols-3">
-              <input
-                type="text"
-                placeholder="Search packages..."
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#173D32]"
-              />
+            <div className="mb-8 grid grid-cols-1 gap-4 rounded-xl border border-[#e8e3d9] bg-white p-5 shadow-sm md:grid-cols-3">
+              <div>
+                <label
+                  htmlFor="package-search"
+                  className="mb-2 block text-sm font-medium text-gray-700"
+                >
+                  Search Packages
+                </label>
+                <input
+                  id="package-search"
+                  type="text"
+                  value={search}
+                  onChange={(event) =>
+                    handleSearchChange(event.target.value)
+                  }
+                  placeholder="Search by package name..."
+                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#173D32]"
+                />
+              </div>
 
-              <select
-                value={category}
-                onChange={(event) => {
-                  setCategory(event.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#173D32]"
-              >
-                <option value="">All Categories</option>
-                {categories.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+              <div>
+                <label
+                  htmlFor="package-category"
+                  className="mb-2 block text-sm font-medium text-gray-700"
+                >
+                  Category
+                </label>
+                <select
+                  id="package-category"
+                  value={category}
+                  onChange={(event) =>
+                    handleCategoryChange(event.target.value)
+                  }
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-[#173D32]"
+                >
+                  <option value="">All Categories</option>
+                  {categories.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-              <select
-                value={sort}
-                onChange={(event) => {
-                  setSort(event.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#173D32]"
-              >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="name">Name: A to Z</option>
-              </select>
+              <div>
+                <label
+                  htmlFor="package-sort"
+                  className="mb-2 block text-sm font-medium text-gray-700"
+                >
+                  Sort Packages
+                </label>
+                <select
+                  id="package-sort"
+                  value={sort}
+                  onChange={(event) =>
+                    handleSortChange(event.target.value)
+                  }
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-[#173D32]"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                  <option value="name">Name: A to Z</option>
+                </select>
+              </div>
+            </div>
 
-              <input
-                type="number"
-                min="0"
-                placeholder="Minimum price"
-                value={minPrice}
-                onChange={(event) => {
-                  setMinPrice(event.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#173D32]"
-              />
-
-              <input
-                type="number"
-                min="0"
-                placeholder="Maximum price"
-                value={maxPrice}
-                onChange={(event) => {
-                  setMaxPrice(event.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#173D32]"
-              />
-
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="rounded-lg border border-[#173D32] px-4 py-3 font-medium text-[#173D32] transition hover:bg-[#173D32] hover:text-white"
-              >
-                Reset Filters
-              </button>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-gray-600">
+                {pagination.total} packages found
+              </p>
+              {loading && (
+                <p className="text-sm text-[#173D32]">
+                  Loading packages...
+                </p>
+              )}
             </div>
 
             {loading ? (
-              <p className="py-10 text-center">
+              <p className="py-10 text-center text-gray-500">
                 Loading catering packages...
               </p>
             ) : packages.length === 0 ? (
-              <div className="py-10 text-center">
-                <p>No catering packages match your search.</p>
+              <div className="rounded-xl border border-[#e8e3d9] bg-white py-12 text-center">
+                <h3 className="text-xl font-semibold text-[#173D32]">
+                  No Packages Found
+                </h3>
+                <p className="mt-2 text-gray-500">
+                  Try changing your search or category filter.
+                </p>
                 <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="mt-4 font-semibold text-[#173D32] underline"
+                  onClick={() => {
+                    setSearch("");
+                    setCategory("");
+                    setSort("newest");
+                    setPage(1);
+                  }}
+                  className="mt-5 rounded-lg bg-[#173D32] px-5 py-2.5 text-white hover:bg-[#245747]"
                 >
-                  Clear filters
+                  Clear Filters
                 </button>
               </div>
             ) : (
-              <>
-                <div className="package-grid">
-                  {packages.map((item) => (
-                    <article className="package-card" key={item.id}>
-                      <div className="package-image">
-                        <img
-                          src={
-                            item.image ||
-                            packageImages[item.category] ||
-                            packageImages.Wedding
-                          }
-                          alt={item.name}
-                        />
-                      </div>
+              <div className="package-grid">
+                {packages.map((item) => (
+                  <article className="package-card" key={item.id}>
+                    <div className="package-image">
+                      <img
+                        src={
+                          item.image ||
+                          packageImages[item.category] ||
+                          packageImages.Wedding
+                        }
+                        alt={item.name}
+                      />
+                    </div>
 
-                      <div className="package-info">
-                        <span className="section-label">
-                          {item.category.toUpperCase()}
+                    <div className="package-info">
+                      <span className="section-label">
+                        {item.category.toUpperCase()}
+                      </span>
+
+                      <h3>{item.name}</h3>
+                      <p>{item.description}</p>
+
+                      <p className="mt-2 text-sm text-gray-500">
+                        Minimum {item.minGuests} guests
+                      </p>
+
+                      <div className="package-bottom">
+                        <span>
+                          From ৳{item.price.toLocaleString("en-BD")} / guest
                         </span>
 
-                        <h3>{item.name}</h3>
-
-                        <p>{item.description}</p>
-
-                        <p className="mt-2 text-sm text-gray-500">
-                          Minimum {item.minGuests} guests
-                        </p>
-
-                        <div className="package-bottom">
-                          <span>
-                            ৳{item.price.toLocaleString("en-BD")} / guest
-                          </span>
-
-                          <Link href={`/packages/${item.id}`}>
-                            View Details →
-                          </Link>
-                        </div>
+                        <Link href={`/packages/${item.id}`}>
+                          View Details →
+                        </Link>
                       </div>
-                    </article>
-                  ))}
-                </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
 
-                {pagination && pagination.totalPages > 1 && (
-                  <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      disabled={page <= 1}
-                      onClick={() => setPage((current) => current - 1)}
-                      className="rounded-lg border border-[#173D32] px-4 py-2 text-[#173D32] disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      Previous
-                    </button>
+            {!loading && pagination.totalPages > 1 && (
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  onClick={() => setPage((current) => current - 1)}
+                  disabled={page <= 1}
+                  className="rounded-lg border border-[#173D32] px-4 py-2 text-sm font-medium text-[#173D32] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Previous
+                </button>
 
-                    <span className="text-sm text-gray-600">
-                      Page {pagination.currentPage} of {pagination.totalPages}
-                    </span>
+                <span className="text-sm font-medium text-gray-700">
+                  Page {pagination.currentPage} of {pagination.totalPages}
+                </span>
 
-                    <button
-                      type="button"
-                      disabled={page >= pagination.totalPages}
-                      onClick={() => setPage((current) => current + 1)}
-                      className="rounded-lg border border-[#173D32] px-4 py-2 text-[#173D32] disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      Next
-                    </button>
-                  </div>
-                )}
-
-                {pagination && (
-                  <p className="mt-4 text-center text-sm text-gray-500">
-                    Showing {packages.length} of {pagination.totalPackages}{" "}
-                    packages
-                  </p>
-                )}
-              </>
+                <button
+                  onClick={() => setPage((current) => current + 1)}
+                  disabled={page >= pagination.totalPages}
+                  className="rounded-lg border border-[#173D32] px-4 py-2 text-sm font-medium text-[#173D32] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
             )}
           </div>
         </section>
