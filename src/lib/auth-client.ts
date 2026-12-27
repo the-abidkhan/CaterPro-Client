@@ -1,6 +1,6 @@
-
 import { createAuthClient } from "better-auth/react";
 import { inferAdditionalFields } from "better-auth/client/plugins";
+import { jwtClient } from "better-auth/client/plugins";
 
 export const authClient = createAuthClient({
   baseURL:
@@ -9,23 +9,12 @@ export const authClient = createAuthClient({
   plugins: [
     inferAdditionalFields({
       user: {
-        role: {
-          type: "string",
-          required: false,
-        },
-        isActive: {
-          type: "boolean",
-          required: false,
-        },
-        phone: {
-          type: "string",
-          required: false,
-        },
-        location: {
-          type: "string",
-          required: false,
-        },
+        role: { type: "string", required: false },
+        isActive: { type: "boolean", required: false },
+        phone: { type: "string", required: false },
+        location: { type: "string", required: false },
       },
     }),
+    jwtClient(),
   ],
 });
