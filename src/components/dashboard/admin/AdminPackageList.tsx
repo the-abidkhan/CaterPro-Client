@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -20,6 +19,14 @@ interface Category {
   status: "Active" | "Inactive";
 }
 
+interface MenuItem {
+  id: string;
+  name: string;
+  image: string;
+  description: string;
+  category: string;
+}
+
 const AdminPackageList = () => {
   const [packages, setPackages] = useState<CateringPackage[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -37,6 +44,16 @@ const AdminPackageList = () => {
     minGuests: "",
     description: "",
   });
+
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([
+    {
+      id: `${Date.now()}`,
+      name: "",
+      image: "",
+      description: "",
+      category: "Main Course",
+    },
+  ]);
 
   const fetchPackages = async () => {
     try {
@@ -100,6 +117,16 @@ const AdminPackageList = () => {
       minGuests: "",
       description: "",
     });
+
+    setMenuItems([
+      {
+        id: `${Date.now()}`,
+        name: "",
+        image: "",
+        description: "",
+        category: "Main Course",
+      },
+    ]);
   };
 
   const handleEdit = (item: CateringPackage) => {
@@ -115,8 +142,58 @@ const AdminPackageList = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleMenuChange = (
+    index: number,
+    field: keyof MenuItem,
+    value: string
+  ) => {
+    setMenuItems((previous) =>
+      previous.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  const addMenuItem = () => {
+    setMenuItems((previous) => [
+      ...previous,
+      {
+        id: `${Date.now()}-${previous.length}`,
+        name: "",
+        image: "",
+        description: "",
+        category: "Main Course",
+      },
+    ]);
+  };
+
+  const removeMenuItem = (index: number) => {
+    setMenuItems((previous) =>
+      previous.filter((_, itemIndex) => itemIndex !== index)
+    );
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!editingId && menuItems.length === 0) {
+      toast.error("Add at least one menu item");
+      return;
+    }
+
+    if (
+      !editingId &&
+      menuItems.some(
+        (item) =>
+          !item.name.trim() ||
+          !item.description.trim() ||
+          !item.category.trim()
+      )
+    ) {
+      toast.error("Complete all required menu item fields");
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -124,15 +201,31 @@ const AdminPackageList = () => {
         ? `${serverUrl}/api/admin/packages/${editingId}`
         : `${serverUrl}/api/admin/packages`;
 
+      const packageData = {
+        ...(editingId ? {} : { id: `CP-${Date.now()}` }),
+        ...form,
+        name: form.name.trim(),
+        description: form.description.trim(),
+        price: Number(form.price),
+        minGuests: Number(form.minGuests),
+        ...(editingId
+          ? {}
+          : {
+              menuItems: menuItems.map((item) => ({
+                ...item,
+                name: item.name.trim(),
+                description: item.description.trim(),
+                category: item.category.trim(),
+                image: item.image.trim(),
+              })),
+            }),
+      };
+
       const response = await fetch(url, {
         method: editingId ? "PATCH" : "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          price: Number(form.price),
-          minGuests: Number(form.minGuests),
-        }),
+        body: JSON.stringify(packageData),
       });
 
       const result = await response.json();
@@ -232,7 +325,7 @@ const AdminPackageList = () => {
           required
           type="number"
           min="1"
-          placeholder="Price"
+          placeholder="Price per person (৳)"
           value={form.price}
           onChange={(e) => setForm({ ...form, price: e.target.value })}
           className="rounded-lg border p-3"
@@ -256,6 +349,97 @@ const AdminPackageList = () => {
           className="rounded-lg border p-3 md:col-span-2"
           rows={3}
         />
+
+        {!editingId && (
+          <div className="space-y-4 md:col-span-2">
+            <div>
+              <h4 className="font-semibold text-[#173D32]">Package Menu Items</h4>
+              <p className="text-sm text-gray-500">
+                Add the food items included in this package.
+              </p>
+            </div>
+
+            {menuItems.map((item, index) => (
+              <div
+                key={item.id}
+                className="space-y-3 rounded-lg border p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <h5 className="font-medium">Menu Item {index + 1}</h5>
+
+                  <button
+                    type="button"
+                    onClick={() => removeMenuItem(index)}
+                    disabled={menuItems.length === 1}
+                    className="text-sm text-red-600 disabled:opacity-40"
+                  >
+                    Remove
+                  </button>
+                </div>
+
+                <input
+                  required
+                  placeholder="Item name"
+                  value={item.name}
+                  onChange={(e) =>
+                    handleMenuChange(index, "name", e.target.value)
+                  }
+                  className="w-full rounded-lg border p-3"
+                />
+
+                <select
+                  value={item.category}
+                  onChange={(e) =>
+                    handleMenuChange(index, "category", e.target.value)
+                  }
+                  className="w-full rounded-lg border p-3"
+                >
+                  <option value="Main Course">Main Course</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Dessert">Dessert</option>
+                  <option value="Beverage">Beverage</option>
+                  <option value="Salad">Salad</option>
+                  <option value="Other">Other</option>
+                </select>
+
+                <textarea
+                  required
+                  rows={2}
+                  placeholder="Item description"
+                  value={item.description}
+                  onChange={(e) =>
+                    handleMenuChange(index, "description", e.target.value)
+                  }
+                  className="w-full rounded-lg border p-3"
+                />
+
+                <input
+                  type="url"
+                  placeholder="Item image URL (Optional)"
+                  value={item.image}
+                  onChange={(e) =>
+                    handleMenuChange(index, "image", e.target.value)
+                  }
+                  className="w-full rounded-lg border p-3"
+                />
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={addMenuItem}
+              className="rounded-lg border border-[#173D32] px-4 py-2 text-sm font-medium text-[#173D32]"
+            >
+              + Add Menu Item
+            </button>
+          </div>
+        )}
+
+        {editingId && (
+          <p className="text-sm text-gray-500 md:col-span-2">
+            Existing menu items will remain unchanged when editing this package.
+          </p>
+        )}
 
         <div className="flex gap-3 md:col-span-2">
           <button
@@ -321,12 +505,14 @@ const AdminPackageList = () => {
                 <td className="p-4">
                   <div className="flex gap-2">
                     <button
+                      type="button"
                       onClick={() => handleEdit(item)}
                       className="rounded bg-[#173D32] px-3 py-2 text-white"
                     >
                       Edit
                     </button>
                     <button
+                      type="button"
                       onClick={() => toggleStatus(item)}
                       className="rounded border px-3 py-2"
                     >
