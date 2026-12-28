@@ -10,6 +10,9 @@ interface CateringPackage {
   price: number;
   minGuests: number;
   description: string;
+  image?: string;
+  additionalInfo?: string;
+  menuItems?: MenuItem[];
   status: "Active" | "Inactive";
 }
 
@@ -27,6 +30,14 @@ interface MenuItem {
   category: string;
 }
 
+const createEmptyMenuItem = (): MenuItem => ({
+  id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  name: "",
+  image: "",
+  description: "",
+  category: "Main Course",
+});
+
 const AdminPackageList = () => {
   const [packages, setPackages] = useState<CateringPackage[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -43,16 +54,12 @@ const AdminPackageList = () => {
     price: "",
     minGuests: "",
     description: "",
+    image: "",
+    additionalInfo: "",
   });
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>([
-    {
-      id: `${Date.now()}`,
-      name: "",
-      image: "",
-      description: "",
-      category: "Main Course",
-    },
+    createEmptyMenuItem(),
   ]);
 
   const fetchPackages = async () => {
@@ -116,28 +123,36 @@ const AdminPackageList = () => {
       price: "",
       minGuests: "",
       description: "",
+      image: "",
+      additionalInfo: "",
     });
-
-    setMenuItems([
-      {
-        id: `${Date.now()}`,
-        name: "",
-        image: "",
-        description: "",
-        category: "Main Course",
-      },
-    ]);
+    setMenuItems([createEmptyMenuItem()]);
   };
 
   const handleEdit = (item: CateringPackage) => {
     setEditingId(item.id);
+
     setForm({
       name: item.name,
       category: item.category,
       price: String(item.price),
       minGuests: String(item.minGuests),
       description: item.description,
+      image: item.image || "",
+      additionalInfo: item.additionalInfo || "",
     });
+
+    setMenuItems(
+      item.menuItems?.length
+        ? item.menuItems.map((menuItem) => ({
+            id: menuItem.id,
+            name: menuItem.name,
+            image: menuItem.image || "",
+            description: menuItem.description,
+            category: menuItem.category,
+          }))
+        : [createEmptyMenuItem()]
+    );
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -155,16 +170,7 @@ const AdminPackageList = () => {
   };
 
   const addMenuItem = () => {
-    setMenuItems((previous) => [
-      ...previous,
-      {
-        id: `${Date.now()}-${previous.length}`,
-        name: "",
-        image: "",
-        description: "",
-        category: "Main Course",
-      },
-    ]);
+    setMenuItems((previous) => [...previous, createEmptyMenuItem()]);
   };
 
   const removeMenuItem = (index: number) => {
@@ -176,13 +182,30 @@ const AdminPackageList = () => {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!editingId && menuItems.length === 0) {
+    if (!form.name.trim() || !form.category || !form.description.trim()) {
+      toast.error("Complete all required package fields");
+      return;
+    }
+
+    const price = Number(form.price);
+    const minGuests = Number(form.minGuests);
+
+    if (
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      !Number.isInteger(minGuests) ||
+      minGuests <= 0
+    ) {
+      toast.error("Enter a valid price and minimum guest count");
+      return;
+    }
+
+    if (menuItems.length === 0) {
       toast.error("Add at least one menu item");
       return;
     }
 
     if (
-      !editingId &&
       menuItems.some(
         (item) =>
           !item.name.trim() ||
@@ -203,22 +226,20 @@ const AdminPackageList = () => {
 
       const packageData = {
         ...(editingId ? {} : { id: `CP-${Date.now()}` }),
-        ...form,
         name: form.name.trim(),
+        category: form.category,
+        price,
+        minGuests,
         description: form.description.trim(),
-        price: Number(form.price),
-        minGuests: Number(form.minGuests),
-        ...(editingId
-          ? {}
-          : {
-              menuItems: menuItems.map((item) => ({
-                ...item,
-                name: item.name.trim(),
-                description: item.description.trim(),
-                category: item.category.trim(),
-                image: item.image.trim(),
-              })),
-            }),
+        image: form.image.trim(),
+        additionalInfo: form.additionalInfo.trim(),
+        menuItems: menuItems.map((item) => ({
+          ...item,
+          name: item.name.trim(),
+          description: item.description.trim(),
+          category: item.category.trim(),
+          image: item.image.trim(),
+        })),
       };
 
       const response = await fetch(url, {
@@ -335,10 +356,19 @@ const AdminPackageList = () => {
           required
           type="number"
           min="1"
+          step="1"
           placeholder="Minimum guests"
           value={form.minGuests}
           onChange={(e) => setForm({ ...form, minGuests: e.target.value })}
           className="rounded-lg border p-3"
+        />
+
+        <input
+          type="url"
+          placeholder="Package image URL (Optional)"
+          value={form.image}
+          onChange={(e) => setForm({ ...form, image: e.target.value })}
+          className="rounded-lg border p-3 md:col-span-2"
         />
 
         <textarea
@@ -350,96 +380,96 @@ const AdminPackageList = () => {
           rows={3}
         />
 
-        {!editingId && (
-          <div className="space-y-4 md:col-span-2">
-            <div>
-              <h4 className="font-semibold text-[#173D32]">Package Menu Items</h4>
-              <p className="text-sm text-gray-500">
-                Add the food items included in this package.
-              </p>
-            </div>
+        <textarea
+          placeholder="Additional information (Optional)"
+          value={form.additionalInfo}
+          onChange={(e) =>
+            setForm({ ...form, additionalInfo: e.target.value })
+          }
+          className="rounded-lg border p-3 md:col-span-2"
+          rows={2}
+        />
 
-            {menuItems.map((item, index) => (
-              <div
-                key={item.id}
-                className="space-y-3 rounded-lg border p-4"
-              >
-                <div className="flex items-center justify-between">
-                  <h5 className="font-medium">Menu Item {index + 1}</h5>
-
-                  <button
-                    type="button"
-                    onClick={() => removeMenuItem(index)}
-                    disabled={menuItems.length === 1}
-                    className="text-sm text-red-600 disabled:opacity-40"
-                  >
-                    Remove
-                  </button>
-                </div>
-
-                <input
-                  required
-                  placeholder="Item name"
-                  value={item.name}
-                  onChange={(e) =>
-                    handleMenuChange(index, "name", e.target.value)
-                  }
-                  className="w-full rounded-lg border p-3"
-                />
-
-                <select
-                  value={item.category}
-                  onChange={(e) =>
-                    handleMenuChange(index, "category", e.target.value)
-                  }
-                  className="w-full rounded-lg border p-3"
-                >
-                  <option value="Main Course">Main Course</option>
-                  <option value="Starter">Starter</option>
-                  <option value="Dessert">Dessert</option>
-                  <option value="Beverage">Beverage</option>
-                  <option value="Salad">Salad</option>
-                  <option value="Other">Other</option>
-                </select>
-
-                <textarea
-                  required
-                  rows={2}
-                  placeholder="Item description"
-                  value={item.description}
-                  onChange={(e) =>
-                    handleMenuChange(index, "description", e.target.value)
-                  }
-                  className="w-full rounded-lg border p-3"
-                />
-
-                <input
-                  type="url"
-                  placeholder="Item image URL (Optional)"
-                  value={item.image}
-                  onChange={(e) =>
-                    handleMenuChange(index, "image", e.target.value)
-                  }
-                  className="w-full rounded-lg border p-3"
-                />
-              </div>
-            ))}
-
-            <button
-              type="button"
-              onClick={addMenuItem}
-              className="rounded-lg border border-[#173D32] px-4 py-2 text-sm font-medium text-[#173D32]"
-            >
-              + Add Menu Item
-            </button>
+        <div className="space-y-4 md:col-span-2">
+          <div>
+            <h4 className="font-semibold text-[#173D32]">Package Menu Items</h4>
+            <p className="text-sm text-gray-500">
+              Add or update the food items included in this package.
+            </p>
           </div>
-        )}
 
-        {editingId && (
-          <p className="text-sm text-gray-500 md:col-span-2">
-            Existing menu items will remain unchanged when editing this package.
-          </p>
-        )}
+          {menuItems.map((item, index) => (
+            <div key={item.id} className="space-y-3 rounded-lg border p-4">
+              <div className="flex items-center justify-between">
+                <h5 className="font-medium">Menu Item {index + 1}</h5>
+
+                <button
+                  type="button"
+                  onClick={() => removeMenuItem(index)}
+                  disabled={menuItems.length === 1}
+                  className="text-sm text-red-600 disabled:opacity-40"
+                >
+                  Remove
+                </button>
+              </div>
+
+              <input
+                required
+                placeholder="Item name"
+                value={item.name}
+                onChange={(e) =>
+                  handleMenuChange(index, "name", e.target.value)
+                }
+                className="w-full rounded-lg border p-3"
+              />
+
+              <select
+                required
+                value={item.category}
+                onChange={(e) =>
+                  handleMenuChange(index, "category", e.target.value)
+                }
+                className="w-full rounded-lg border p-3"
+              >
+                <option value="Main Course">Main Course</option>
+                <option value="Starter">Starter</option>
+                <option value="Dessert">Dessert</option>
+                <option value="Beverage">Beverage</option>
+                <option value="Salad">Salad</option>
+                <option value="Other">Other</option>
+              </select>
+
+              <textarea
+                required
+                rows={2}
+                placeholder="Item description"
+                value={item.description}
+                onChange={(e) =>
+                  handleMenuChange(index, "description", e.target.value)
+                }
+                className="w-full rounded-lg border p-3"
+              />
+
+              <input
+                type="url"
+                placeholder="Item image URL (Optional)"
+                value={item.image}
+                onChange={(e) =>
+                  handleMenuChange(index, "image", e.target.value)
+                }
+                className="w-full rounded-lg border p-3"
+              />
+            </div>
+          ))}
+
+          <button
+            type="button"
+            onClick={addMenuItem}
+            className="rounded-lg border border-[#173D32] px-4 py-2 text-sm font-medium text-[#173D32]"
+          >
+            + Add Menu Item
+          </button>
+        </div>
 
         <div className="flex gap-3 md:col-span-2">
           <button

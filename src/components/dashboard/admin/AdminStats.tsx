@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -25,7 +24,7 @@ interface DashboardStats {
   popularPackages: {
     package: string;
     totalBookings: number;
-    totalRevenue: number;
+    totalBookingValue: number;
   }[];
   packages: {
     active: number;
@@ -103,7 +102,7 @@ const AdminStats = () => {
       value: stats.bookings.completedAwaitingPayment,
     },
     { title: "Active Packages", value: stats.packages.active },
-    { title: "Total Revenue", value: formatMoney(stats.revenue.totalPaid) },
+    { title: "Total Paid Revenue", value: formatMoney(stats.revenue.totalPaid) },
     {
       title: "Pending Revenue",
       value: formatMoney(stats.revenue.totalPending),
@@ -189,7 +188,7 @@ const AdminStats = () => {
                   </div>
 
                   <p className="mt-2 text-sm text-gray-600">
-                    Booking value: {formatMoney(item.totalRevenue)}
+                    Booking value: {formatMoney(item.totalBookingValue)}
                   </p>
                 </div>
               ))}

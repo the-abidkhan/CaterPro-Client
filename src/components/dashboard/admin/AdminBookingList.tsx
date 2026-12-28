@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,7 +13,7 @@ type Booking = {
   amount: number;
   status: "Pending" | "Confirmed" | "Rejected" | "Cancelled";
   eventStatus?: "Confirmed" | "Preparation" | "In Progress" | "Completed";
-  paymentStatus?: "Unpaid" | "Paid";
+  paymentStatus?: "Unpaid" | "Processing" | "Paid";
 };
 
 type Pagination = {
@@ -50,12 +49,12 @@ export default function AdminBookingList() {
 
       const response = await fetch(
         `${API_URL}/api/admin/bookings?${params}`,
-        { credentials: "include" }
+        { credentials: "include", cache: "no-store" }
       );
 
       const result = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || !result.success) {
         throw new Error(result.message || "Failed to load bookings");
       }
 
@@ -94,12 +93,12 @@ export default function AdminBookingList() {
 
       const result = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || !result.success) {
         throw new Error(result.message || "Update failed");
       }
 
       toast.success("Booking updated successfully");
-      fetchBookings(pagination.currentPage);
+      await fetchBookings(pagination.currentPage);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong"
@@ -185,6 +184,7 @@ export default function AdminBookingList() {
                     {booking.status === "Pending" ? (
                       <div className="flex gap-2">
                         <button
+                          type="button"
                           onClick={() =>
                             updateBooking(booking.id, "status", "Confirmed")
                           }
@@ -193,6 +193,7 @@ export default function AdminBookingList() {
                           Confirm
                         </button>
                         <button
+                          type="button"
                           onClick={() =>
                             updateBooking(booking.id, "status", "Rejected")
                           }

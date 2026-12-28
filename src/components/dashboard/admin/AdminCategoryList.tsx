@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -14,6 +13,7 @@ const AdminCategoryList = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [name, setName] = useState("");
   const [editingId, setEditingId] = useState("");
+  const [deletingId, setDeletingId] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -48,6 +48,12 @@ const AdminCategoryList = () => {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!name.trim()) {
+      toast.error("Enter a category name");
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -112,8 +118,6 @@ const AdminCategoryList = () => {
   };
 
   const handleDelete = async (category: Category) => {
-    if (!window.confirm(`Delete "${category.name}" category?`)) return;
-
     try {
       const response = await fetch(
         `${serverUrl}/api/admin/categories/${category.id}`,
@@ -130,6 +134,7 @@ const AdminCategoryList = () => {
       }
 
       toast.success("Category deleted");
+      setDeletingId("");
       await fetchCategories();
     } catch (error) {
       toast.error(
@@ -199,31 +204,56 @@ const AdminCategoryList = () => {
                 <td className="p-4 font-medium">{category.name}</td>
                 <td className="p-4">{category.status}</td>
                 <td className="p-4">
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() => {
-                        setEditingId(category.id);
-                        setName(category.name);
-                      }}
-                      className="rounded bg-[#173D32] px-3 py-2 text-white"
-                    >
-                      Edit
-                    </button>
+                  {deletingId === category.id ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-red-600">
+                        Confirm delete?
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(category)}
+                        className="rounded bg-red-600 px-3 py-2 text-xs text-white"
+                      >
+                        Yes, Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingId("")}
+                        className="rounded border px-3 py-2 text-xs"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(category.id);
+                          setName(category.name);
+                        }}
+                        className="rounded bg-[#173D32] px-3 py-2 text-white"
+                      >
+                        Edit
+                      </button>
 
-                    <button
-                      onClick={() => handleStatus(category)}
-                      className="rounded border px-3 py-2"
-                    >
-                      {category.status === "Active" ? "Disable" : "Enable"}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStatus(category)}
+                        className="rounded border px-3 py-2"
+                      >
+                        {category.status === "Active" ? "Disable" : "Enable"}
+                      </button>
 
-                    <button
-                      onClick={() => handleDelete(category)}
-                      className="rounded border border-red-300 px-3 py-2 text-red-600"
-                    >
-                      Delete
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingId(category.id)}
+                        className="rounded border border-red-300 px-3 py-2 text-red-600"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
                 </td>
               </tr>
             ))}
