@@ -62,23 +62,23 @@ const RegisterForm = () => {
   };
 
   const handleGoogleRegister = async () => {
-  try {
-    setGoogleLoading(true);
+    try {
+      setGoogleLoading(true);
 
-    const { error } = await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "http://localhost:3000/",
-    });
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: window.location.origin,
+      });
 
-    if (error) {
-      toast.error(error.message || "Google registration failed.");
+      if (error) {
+        toast.error(error.message || "Google registration failed.");
+        setGoogleLoading(false);
+      }
+    } catch {
+      toast.error("Unable to continue with Google.");
       setGoogleLoading(false);
     }
-  } catch {
-    toast.error("Unable to continue with Google.");
-    setGoogleLoading(false);
-  }
-};;
+  };
 
   return (
     <div className="auth-card">
@@ -166,7 +166,9 @@ const RegisterForm = () => {
             <button
               type="button"
               className="password-toggle"
-              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              onClick={() =>
+                setShowConfirmPassword(!showConfirmPassword)
+              }
             >
               {showConfirmPassword ? "Hide" : "Show"}
             </button>

@@ -44,23 +44,24 @@ const LoginForm = () => {
   };
 
   const handleGoogleLogin = async () => {
-  try {
-    setGoogleLoading(true);
+    try {
+      setGoogleLoading(true);
 
-    const { error } = await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "http://localhost:3000/",
-    });
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: window.location.origin,
+      });
 
-    if (error) {
-      toast.error(error.message || "Google login failed.");
+      if (error) {
+        toast.error(error.message || "Google login failed.");
+        setGoogleLoading(false);
+      }
+    } catch {
+      toast.error("Unable to login with Google.");
       setGoogleLoading(false);
     }
-  } catch {
-    toast.error("Unable to login with Google.");
-    setGoogleLoading(false);
-  }
-};
+  };
+
   return (
     <div className="auth-card">
       <div className="auth-heading">
