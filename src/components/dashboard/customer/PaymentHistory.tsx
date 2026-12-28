@@ -20,6 +20,8 @@ interface PaymentResponse {
   data: CustomerPayment[];
 }
 
+const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
+
 const PaymentHistory = () => {
   const [payments, setPayments] = useState<CustomerPayment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,8 +30,12 @@ const PaymentHistory = () => {
     let isActive = true;
 
     const fetchPayments = async () => {
+      if (!API_URL) {
+        throw new Error("Server URL is not configured");
+      }
+
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/payments`,
+        `${API_URL}/api/payments`,
         {
           credentials: "include",
           cache: "no-store",
@@ -82,7 +88,6 @@ const PaymentHistory = () => {
           if (paymentFound) {
             toast.success("Payment completed successfully!");
 
-            // Remove session_id to prevent repeated success messages.
             window.history.replaceState(
               {},
               "",

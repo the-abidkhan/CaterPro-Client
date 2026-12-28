@@ -13,7 +13,6 @@ type StatusItem = {
 type PopularPackage = {
   package: string;
   totalBookings: number;
-  totalRevenue: number;
 };
 
 type DashboardStats = {

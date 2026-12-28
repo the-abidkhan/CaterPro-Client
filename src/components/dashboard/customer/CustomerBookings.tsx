@@ -14,7 +14,7 @@ interface Booking {
   amount: number;
   status: string;
   eventStatus?: string;
-  paymentStatus?: string;
+  paymentStatus?: "Unpaid" | "Processing" | "Paid";
 }
 
 interface BookingResponse {
@@ -49,9 +49,13 @@ const CustomerBookings = () => {
 
   const fetchBookings = async () => {
     try {
+      if (!API_URL) {
+        throw new Error("Server URL is not configured");
+      }
+
       const response = await fetch(
         `${API_URL}/api/customer/bookings`,
-        { credentials: "include" }
+        { credentials: "include", cache: "no-store" }
       );
 
       const result: BookingResponse = await response.json();
@@ -82,12 +86,18 @@ const CustomerBookings = () => {
     if (booking.status === "Rejected") return "Rejected";
     if (booking.status === "Cancelled") return "Cancelled";
     if (booking.paymentStatus === "Paid") return "Paid";
+    if (booking.paymentStatus === "Processing") return "Payment Processing";
     if (booking.eventStatus === "Completed") return "Completed";
 
     return booking.status;
   };
 
   const handlePayment = async (bookingId: string) => {
+    if (!API_URL) {
+      toast.error("Server URL is not configured");
+      return;
+    }
+
     setPayingBooking(bookingId);
 
     try {
@@ -123,6 +133,11 @@ const CustomerBookings = () => {
   };
 
   const handleCancelBooking = async (bookingId: string) => {
+    if (!API_URL) {
+      toast.error("Server URL is not configured");
+      return;
+    }
+
     setCancelling(true);
 
     try {
@@ -195,7 +210,8 @@ const CustomerBookings = () => {
                   const canPay =
                     booking.status === "Confirmed" &&
                     booking.eventStatus === "Completed" &&
-                    booking.paymentStatus !== "Paid";
+                    booking.paymentStatus !== "Paid" &&
+                    booking.paymentStatus !== "Processing";
 
                   return (
                     <tr key={booking.id}>
@@ -212,7 +228,11 @@ const CustomerBookings = () => {
 
                       <td>
                         <span
-                          className={`booking-status ${status.toLowerCase()}`}
+                          className={`booking-status ${
+                            status === "Payment Processing"
+                              ? "pending"
+                              : status.toLowerCase()
+                          }`}
                         >
                           {status}
                         </span>
@@ -238,6 +258,10 @@ const CustomerBookings = () => {
                                 ? "Redirecting..."
                                 : "Pay Now"}
                             </button>
+                          ) : booking.status === "Confirmed" &&
+                            booking.eventStatus === "Completed" &&
+                            booking.paymentStatus === "Processing" ? (
+                            <span>Payment Processing</span>
                           ) : booking.status === "Pending" ? (
                             <button
                               type="button"
