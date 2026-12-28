@@ -4,11 +4,13 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
+type UserRole = "customer" | "manager" | "admin";
+
 interface AdminUser {
   _id: string;
   name: string;
   email: string;
-  role: "customer" | "manager" | "admin";
+  role: UserRole;
   isActive: boolean;
   createdAt: string;
 }
@@ -23,10 +25,12 @@ const AdminUserList = ({ role }: AdminUserListProps) => {
   const [search, setSearch] = useState("");
   const [updatingId, setUpdatingId] = useState("");
 
+  const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL;
+
   const fetchUsers = async () => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/admin/users`,
+        `${serverUrl}/api/admin/users`,
         {
           credentials: "include",
           cache: "no-store",
@@ -39,7 +43,7 @@ const AdminUserList = ({ role }: AdminUserListProps) => {
         throw new Error(result.message || "Failed to load users");
       }
 
-      setUsers(result.data);
+      setUsers(Array.isArray(result.data) ? result.data : []);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Failed to load users"
@@ -58,7 +62,7 @@ const AdminUserList = ({ role }: AdminUserListProps) => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/admin/users/${user._id}/status`,
+        `${serverUrl}/api/admin/users/${user._id}/status`,
         {
           method: "PATCH",
           credentials: "include",
@@ -93,12 +97,12 @@ const AdminUserList = ({ role }: AdminUserListProps) => {
     }
   };
 
-  const updateUserRole = async (user: AdminUser, newRole: string) => {
+  const updateUserRole = async (user: AdminUser, newRole: UserRole) => {
     setUpdatingId(user._id);
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/admin/users/${user._id}/role`,
+        `${serverUrl}/api/admin/users/${user._id}/role`,
         {
           method: "PATCH",
           credentials: "include",
@@ -201,6 +205,7 @@ const AdminUserList = ({ role }: AdminUserListProps) => {
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
                       disabled={updatingId === user._id}
                       onClick={() => updateUserStatus(user)}
                       className="rounded-md bg-[#173D32] px-3 py-2 text-xs text-white disabled:opacity-50"
@@ -217,9 +222,9 @@ const AdminUserList = ({ role }: AdminUserListProps) => {
                         value={user.role}
                         disabled={updatingId === user._id}
                         onChange={(event) =>
-                          updateUserRole(user, event.target.value)
+                          updateUserRole(user, event.target.value as UserRole)
                         }
-                        className="rounded-md border border-gray-300 px-2 py-2 text-xs"
+                        className="rounded-md border border-gray-300 px-2 py-2 text-xs disabled:opacity-50"
                       >
                         <option value="customer">Customer</option>
                         <option value="manager">Manager</option>

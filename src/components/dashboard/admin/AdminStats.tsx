@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -55,7 +56,7 @@ const AdminStats = () => {
 
         const result = await response.json();
 
-        if (!response.ok || !result.success) {
+        if (!response.ok || !result.success || !result.data) {
           throw new Error(result.message || "Failed to load dashboard");
         }
 
@@ -75,7 +76,7 @@ const AdminStats = () => {
   }, []);
 
   const formatMoney = (amount: number) =>
-    `৳${amount.toLocaleString("en-BD")}`;
+    `৳${Number(amount || 0).toLocaleString("en-BD")}`;
 
   if (loading) {
     return <p className="py-10 text-center">Loading dashboard...</p>;

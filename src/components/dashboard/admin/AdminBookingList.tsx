@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -34,6 +35,7 @@ export default function AdminBookingList() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
+  const [updatingBookingId, setUpdatingBookingId] = useState("");
 
   const fetchBookings = async (page = 1) => {
     try {
@@ -49,7 +51,10 @@ export default function AdminBookingList() {
 
       const response = await fetch(
         `${API_URL}/api/admin/bookings?${params}`,
-        { credentials: "include", cache: "no-store" }
+        {
+          credentials: "include",
+          cache: "no-store",
+        }
       );
 
       const result = await response.json();
@@ -58,8 +63,13 @@ export default function AdminBookingList() {
         throw new Error(result.message || "Failed to load bookings");
       }
 
-      setBookings(result.data || []);
-      setPagination(result.pagination);
+      setBookings(Array.isArray(result.data) ? result.data : []);
+
+      setPagination({
+        currentPage: Number(result.pagination?.currentPage || 1),
+        totalPages: Number(result.pagination?.totalPages || 1),
+        totalBookings: Number(result.pagination?.totalBookings || 0),
+      });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong"
@@ -78,6 +88,12 @@ export default function AdminBookingList() {
     endpoint: "status" | "event-status",
     value: string
   ) => {
+    if (updatingBookingId) {
+      return;
+    }
+
+    setUpdatingBookingId(bookingId);
+
     try {
       const response = await fetch(
         `${API_URL}/api/admin/bookings/${bookingId}/${endpoint}`,
@@ -103,7 +119,24 @@ export default function AdminBookingList() {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong"
       );
+    } finally {
+      setUpdatingBookingId("");
     }
+  };
+
+  const formatMoney = (amount: number) =>
+    `৳${Number(amount || 0).toLocaleString("en-BD")}`;
+
+  const getPaymentStatusStyle = (paymentStatus?: string) => {
+    if (paymentStatus === "Paid") {
+      return "bg-green-100 text-green-700";
+    }
+
+    if (paymentStatus === "Processing") {
+      return "bg-blue-100 text-blue-700";
+    }
+
+    return "bg-amber-100 text-amber-700";
   };
 
   return (
@@ -177,7 +210,7 @@ export default function AdminBookingList() {
                   <td className="p-4">{booking.date}</td>
                   <td className="p-4">{booking.guests}</td>
                   <td className="p-4 font-medium">
-                    ৳{booking.amount.toLocaleString("en-BD")}
+                    {formatMoney(booking.amount)}
                   </td>
 
                   <td className="p-4">
@@ -185,19 +218,21 @@ export default function AdminBookingList() {
                       <div className="flex gap-2">
                         <button
                           type="button"
+                          disabled={updatingBookingId === booking.id}
                           onClick={() =>
                             updateBooking(booking.id, "status", "Confirmed")
                           }
-                          className="rounded-md bg-green-700 px-3 py-2 text-xs text-white"
+                          className="rounded-md bg-green-700 px-3 py-2 text-xs text-white disabled:opacity-50"
                         >
                           Confirm
                         </button>
                         <button
                           type="button"
+                          disabled={updatingBookingId === booking.id}
                           onClick={() =>
                             updateBooking(booking.id, "status", "Rejected")
                           }
-                          className="rounded-md bg-red-600 px-3 py-2 text-xs text-white"
+                          className="rounded-md bg-red-600 px-3 py-2 text-xs text-white disabled:opacity-50"
                         >
                           Reject
                         </button>
@@ -211,6 +246,7 @@ export default function AdminBookingList() {
                     {booking.status === "Confirmed" ? (
                       <select
                         value={booking.eventStatus || "Confirmed"}
+                        disabled={updatingBookingId === booking.id}
                         onChange={(e) =>
                           updateBooking(
                             booking.id,
@@ -218,17 +254,20 @@ export default function AdminBookingList() {
                             e.target.value
                           )
                         }
-                        className="rounded-md border border-gray-200 p-2 text-xs"
+                        className="rounded-md border border-gray-200 p-2 text-xs disabled:opacity-50"
                       >
                         <option value={booking.eventStatus || "Confirmed"}>
                           {booking.eventStatus || "Confirmed"}
                         </option>
+
                         {booking.eventStatus === "Confirmed" && (
                           <option value="Preparation">Preparation</option>
                         )}
+
                         {booking.eventStatus === "Preparation" && (
                           <option value="In Progress">In Progress</option>
                         )}
+
                         {booking.eventStatus === "In Progress" && (
                           <option value="Completed">Completed</option>
                         )}
@@ -239,7 +278,13 @@ export default function AdminBookingList() {
                   </td>
 
                   <td className="p-4">
-                    {booking.paymentStatus || "Unpaid"}
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-medium ${getPaymentStatusStyle(
+                        booking.paymentStatus
+                      )}`}
+                    >
+                      {booking.paymentStatus || "Unpaid"}
+                    </span>
                   </td>
                 </tr>
               ))

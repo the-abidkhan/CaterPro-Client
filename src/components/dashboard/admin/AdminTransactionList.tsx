@@ -61,18 +61,31 @@ export default function AdminTransactionList() {
 
       const response = await fetch(
         `${API_URL}/api/admin/payments?${params}`,
-        { credentials: "include" }
+        {
+          credentials: "include",
+          cache: "no-store",
+        }
       );
 
       const result = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || !result.success) {
         throw new Error(result.message || "Failed to load transactions");
       }
 
-      setPayments(result.data || []);
-      setSummary(result.summary);
-      setPagination(result.pagination);
+      setPayments(Array.isArray(result.data) ? result.data : []);
+
+      setSummary({
+        totalPayments: Number(result.summary?.totalPayments || 0),
+        totalPaidAmount: Number(result.summary?.totalPaidAmount || 0),
+        pendingPayments: Number(result.summary?.pendingPayments || 0),
+      });
+
+      setPagination({
+        currentPage: Number(result.pagination?.currentPage || 1),
+        totalPages: Number(result.pagination?.totalPages || 1),
+        totalPayments: Number(result.pagination?.totalPayments || 0),
+      });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong"
@@ -85,6 +98,9 @@ export default function AdminTransactionList() {
   useEffect(() => {
     fetchPayments(1);
   }, [search, status]);
+
+  const formatMoney = (amount: number) =>
+    `৳${Number(amount || 0).toLocaleString("en-BD")}`;
 
   return (
     <section className="space-y-6">
@@ -106,7 +122,7 @@ export default function AdminTransactionList() {
         <div className="rounded-xl border border-gray-200 bg-white p-5">
           <p className="text-sm text-gray-500">Total Paid Amount</p>
           <h3 className="mt-2 text-2xl font-bold text-green-700">
-            ৳{summary.totalPaidAmount.toLocaleString("en-BD")}
+            {formatMoney(summary.totalPaidAmount)}
           </h3>
         </div>
 
@@ -175,7 +191,7 @@ export default function AdminTransactionList() {
                   <td className="p-4">{payment.customer}</td>
                   <td className="p-4">{payment.event}</td>
                   <td className="p-4 font-semibold">
-                    ৳{payment.amount.toLocaleString("en-BD")}
+                    {formatMoney(payment.amount)}
                   </td>
                   <td className="p-4">{payment.method}</td>
                   <td className="p-4">
@@ -185,14 +201,18 @@ export default function AdminTransactionList() {
                           ? "bg-green-100 text-green-700"
                           : payment.status === "Pending"
                             ? "bg-amber-100 text-amber-700"
-                            : "bg-red-100 text-red-700"
+                            : payment.status === "Refunded"
+                              ? "bg-gray-100 text-gray-700"
+                              : "bg-red-100 text-red-700"
                       }`}
                     >
                       {payment.status}
                     </span>
                   </td>
                   <td className="p-4">
-                    {new Date(payment.createdAt).toLocaleDateString()}
+                    {payment.createdAt
+                      ? new Date(payment.createdAt).toLocaleDateString()
+                      : "—"}
                   </td>
                 </tr>
               ))
