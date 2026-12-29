@@ -35,10 +35,14 @@ export default function AIChat() {
   const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+    });
   }, [messages, isLoading, isOpen]);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     const trimmedMessage = message.trim();
@@ -59,12 +63,21 @@ export default function AIChat() {
       content: trimmedMessage,
     };
 
-    // Only successful conversation history is sent.
     const previousHistory = messages.slice(1);
 
-    setMessages((previous) => [...previous, userMessage]);
+    setMessages((previous) => [
+      ...previous,
+      userMessage,
+    ]);
+
     setMessage("");
     setIsLoading(true);
+
+    const controller = new AbortController();
+
+    const timeoutId = setTimeout(() => {
+      controller.abort();
+    }, 45000);
 
     try {
       const response = await fetch(
@@ -78,12 +91,17 @@ export default function AIChat() {
             message: trimmedMessage,
             history: previousHistory,
           }),
+          signal: controller.signal,
         }
       );
 
       const result: ChatResponse = await response.json();
 
-      if (!response.ok || !result.success || !result.data?.answer) {
+      if (
+        !response.ok ||
+        !result.success ||
+        !result.data?.answer
+      ) {
         throw new Error(
           result.message || "Could not get an AI response."
         );
@@ -97,11 +115,10 @@ export default function AIChat() {
         },
       ]);
     } catch (error) {
-      // Remove the failed question from chat history.
       setMessages((previous) => {
         const updatedMessages = [...previous];
-
-        const lastMessage = updatedMessages[updatedMessages.length - 1];
+        const lastMessage =
+          updatedMessages[updatedMessages.length - 1];
 
         if (
           lastMessage?.role === "user" &&
@@ -113,13 +130,23 @@ export default function AIChat() {
         return updatedMessages;
       });
 
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again.";
+      if (
+        error instanceof Error &&
+        error.name === "AbortError"
+      ) {
+        toast.error(
+          "AI response timed out. Please try again."
+        );
+      } else {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.";
 
-      toast.error(errorMessage);
+        toast.error(errorMessage);
+      }
     } finally {
+      clearTimeout(timeoutId);
       requestLock.current = false;
       setIsLoading(false);
     }
@@ -195,14 +222,20 @@ export default function AIChat() {
                 key={index}
                 style={{
                   alignSelf:
-                    chatMessage.role === "user" ? "flex-end" : "flex-start",
+                    chatMessage.role === "user"
+                      ? "flex-end"
+                      : "flex-start",
                   maxWidth: "85%",
                   padding: "11px 13px",
                   borderRadius: "12px",
                   backgroundColor:
-                    chatMessage.role === "user" ? "#173D32" : "#ebe6da",
+                    chatMessage.role === "user"
+                      ? "#173D32"
+                      : "#ebe6da",
                   color:
-                    chatMessage.role === "user" ? "#FAF7F0" : "#242424",
+                    chatMessage.role === "user"
+                      ? "#FAF7F0"
+                      : "#242424",
                   fontSize: "13px",
                   lineHeight: 1.6,
                   whiteSpace: "pre-wrap",
@@ -244,7 +277,9 @@ export default function AIChat() {
             <input
               type="text"
               value={message}
-              onChange={(event) => setMessage(event.target.value)}
+              onChange={(event) =>
+                setMessage(event.target.value)
+              }
               placeholder="Ask about catering..."
               maxLength={2000}
               disabled={isLoading}
@@ -271,7 +306,8 @@ export default function AIChat() {
                 padding: "0 15px",
                 fontWeight: 600,
                 cursor: isLoading ? "not-allowed" : "pointer",
-                opacity: isLoading || !message.trim() ? 0.6 : 1,
+                opacity:
+                  isLoading || !message.trim() ? 0.6 : 1,
               }}
             >
               {isLoading ? "..." : "Send"}
