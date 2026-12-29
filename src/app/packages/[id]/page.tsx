@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -101,7 +100,10 @@ const PackageDetailsPage = () => {
 
     const guests = Number(bookingData.guests);
 
-    if (guests < selectedPackage.minGuests) {
+    if (
+      !Number.isInteger(guests) ||
+      guests < selectedPackage.minGuests
+    ) {
       toast.error(
         `Minimum ${selectedPackage.minGuests} guests required`
       );
@@ -119,7 +121,7 @@ const PackageDetailsPage = () => {
         },
         body: JSON.stringify({
           event: bookingData.event.trim(),
-          package: selectedPackage.name,
+          packageId: selectedPackage.id,
           date: bookingData.date,
           location: bookingData.location.trim(),
           guests,
@@ -216,7 +218,6 @@ const PackageDetailsPage = () => {
                 </p>
 
                 <h2>{selectedPackage.name}</h2>
-
                 <p>{selectedPackage.description}</p>
 
                 <div style={{ marginTop: "20px" }}>
@@ -248,7 +249,6 @@ const PackageDetailsPage = () => {
               </div>
             </div>
 
-            {/* Manager Information */}
             <div
               className="package-card"
               style={{ marginTop: "35px", padding: "30px" }}
@@ -305,7 +305,6 @@ const PackageDetailsPage = () => {
               </div>
             </div>
 
-            {/* Package Menu */}
             <div style={{ marginTop: "50px" }}>
               <p className="section-label">WHAT'S INCLUDED</p>
               <h2>Package Menu</h2>
@@ -347,7 +346,6 @@ const PackageDetailsPage = () => {
               )}
             </div>
 
-            {/* Booking Form */}
             <div
               id="booking"
               className="package-card"
