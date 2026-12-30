@@ -45,7 +45,7 @@ type DashboardResponse = {
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 const formatCurrency = (amount: number) => {
-  return `৳${amount.toLocaleString("en-BD")}`;
+  return `৳${Number(amount || 0).toLocaleString("en-BD")}`;
 };
 
 const ManagerStats = () => {
@@ -54,6 +54,8 @@ const ManagerStats = () => {
 
   const fetchStats = useCallback(async () => {
     try {
+      setLoading(true);
+
       if (!API_URL) {
         throw new Error("Server URL is not configured");
       }
@@ -114,8 +116,20 @@ const ManagerStats = () => {
     {
       title: "Total Packages",
       value: stats.packages.total,
-      description: `${stats.packages.active} active packages`,
+      description: "All your catering packages",
       icon: "▦",
+    },
+    {
+      title: "Active Packages",
+      value: stats.packages.active,
+      description: "Currently available packages",
+      icon: "✓",
+    },
+    {
+      title: "Inactive Packages",
+      value: stats.packages.inactive,
+      description: "Currently unavailable packages",
+      icon: "−",
     },
     {
       title: "Total Bookings",
@@ -130,17 +144,22 @@ const ManagerStats = () => {
       icon: "!",
     },
     {
+      title: "Confirmed Bookings",
+      value: stats.bookings.confirmed,
+      description: "Bookings accepted by you",
+      icon: "✓",
+    },
+    {
       title: "Completed Events",
       value: stats.bookings.completed,
       description: "Successfully completed events",
-      icon: "✓",
+      icon: "★",
     },
   ];
 
-  const totalStatusCount = stats.bookings.statusDistribution.reduce(
-    (total, item) => total + item.count,
-    0
-  );
+  const totalStatusCount = (
+    stats.bookings.statusDistribution || []
+  ).reduce((total, item) => total + item.count, 0);
 
   return (
     <div className={styles.analyticsContainer}>
