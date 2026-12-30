@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -100,10 +101,7 @@ const PackageDetailsPage = () => {
 
     const guests = Number(bookingData.guests);
 
-    if (
-      !Number.isInteger(guests) ||
-      guests < selectedPackage.minGuests
-    ) {
+    if (guests < selectedPackage.minGuests) {
       toast.error(
         `Minimum ${selectedPackage.minGuests} guests required`
       );
@@ -218,6 +216,7 @@ const PackageDetailsPage = () => {
                 </p>
 
                 <h2>{selectedPackage.name}</h2>
+
                 <p>{selectedPackage.description}</p>
 
                 <div style={{ marginTop: "20px" }}>
