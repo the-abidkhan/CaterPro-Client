@@ -17,33 +17,23 @@ type Booking = {
   paymentStatus?: "Unpaid" | "Processing" | "Paid";
 };
 
-type Pagination = {
-  currentPage: number;
-  totalPages: number;
-  totalBookings: number;
-};
-
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 export default function AdminBookingList() {
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [pagination, setPagination] = useState<Pagination>({
-    currentPage: 1,
-    totalPages: 1,
-    totalBookings: 0,
-  });
+  const [totalBookings, setTotalBookings] = useState(0);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
   const [updatingBookingId, setUpdatingBookingId] = useState("");
 
-  const fetchBookings = async (page = 1) => {
+  const fetchBookings = async () => {
     try {
       setLoading(true);
 
       const params = new URLSearchParams({
-        page: String(page),
-        limit: "10",
+        page: "1",
+        limit: "100",
         search,
         status,
         sort: "newest",
@@ -64,12 +54,7 @@ export default function AdminBookingList() {
       }
 
       setBookings(Array.isArray(result.data) ? result.data : []);
-
-      setPagination({
-        currentPage: Number(result.pagination?.currentPage || 1),
-        totalPages: Number(result.pagination?.totalPages || 1),
-        totalBookings: Number(result.pagination?.totalBookings || 0),
-      });
+      setTotalBookings(Number(result.pagination?.totalBookings || 0));
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong"
@@ -80,7 +65,7 @@ export default function AdminBookingList() {
   };
 
   useEffect(() => {
-    fetchBookings(1);
+    fetchBookings();
   }, [search, status]);
 
   const updateBooking = async (
@@ -114,7 +99,7 @@ export default function AdminBookingList() {
       }
 
       toast.success("Booking updated successfully");
-      await fetchBookings(pagination.currentPage);
+      await fetchBookings();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong"
@@ -222,7 +207,7 @@ export default function AdminBookingList() {
                           onClick={() =>
                             updateBooking(booking.id, "status", "Confirmed")
                           }
-                          className="rounded-md bg-green-700 px-3 py-2 text-xs text-white disabled:opacity-50"
+                          className="rounded-md bg-green-700 px-3 py-2 text-xs text-white transition hover:bg-green-800 disabled:opacity-50"
                         >
                           Confirm
                         </button>
@@ -232,7 +217,7 @@ export default function AdminBookingList() {
                           onClick={() =>
                             updateBooking(booking.id, "status", "Rejected")
                           }
-                          className="rounded-md bg-red-600 px-3 py-2 text-xs text-white disabled:opacity-50"
+                          className="rounded-md bg-red-600 px-3 py-2 text-xs text-white transition hover:bg-red-700 disabled:opacity-50"
                         >
                           Reject
                         </button>
@@ -293,33 +278,9 @@ export default function AdminBookingList() {
         </table>
       </div>
 
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">
-          Total bookings: {pagination.totalBookings}
-        </p>
-
-        <div className="flex gap-2">
-          <button
-            disabled={pagination.currentPage <= 1 || loading}
-            onClick={() => fetchBookings(pagination.currentPage - 1)}
-            className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40"
-          >
-            Previous
-          </button>
-          <span className="px-2 py-2 text-sm">
-            {pagination.currentPage} / {pagination.totalPages || 1}
-          </span>
-          <button
-            disabled={
-              pagination.currentPage >= pagination.totalPages || loading
-            }
-            onClick={() => fetchBookings(pagination.currentPage + 1)}
-            className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40"
-          >
-            Next
-          </button>
-        </div>
-      </div>
+      <p className="text-sm text-gray-500">
+        Total bookings: {totalBookings}
+      </p>
     </section>
   );
 }

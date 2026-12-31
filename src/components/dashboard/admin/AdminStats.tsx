@@ -93,8 +93,8 @@ const AdminStats = () => {
   const cards = [
     { title: "Total Customers", value: stats.users.customers },
     { title: "Total Managers", value: stats.users.managers },
-    { title: "Total Packages", value: stats.packages.total },
     { title: "Total Bookings", value: stats.bookings.total },
+    { title: "Total Packages", value: stats.packages.total },
     { title: "Pending Bookings", value: stats.bookings.pending },
     { title: "Confirmed Bookings", value: stats.bookings.confirmed },
     { title: "Completed Events", value: stats.bookings.completed },
@@ -103,7 +103,10 @@ const AdminStats = () => {
       value: stats.bookings.completedAwaitingPayment,
     },
     { title: "Active Packages", value: stats.packages.active },
-    { title: "Total Paid Revenue", value: formatMoney(stats.revenue.totalPaid) },
+    {
+      title: "Total Paid Revenue",
+      value: formatMoney(stats.revenue.totalPaid),
+    },
     {
       title: "Pending Revenue",
       value: formatMoney(stats.revenue.totalPending),

@@ -16,12 +16,6 @@ type Payment = {
   createdAt: string;
 };
 
-type Pagination = {
-  currentPage: number;
-  totalPages: number;
-  totalPayments: number;
-};
-
 type Summary = {
   totalPayments: number;
   totalPaidAmount: number;
@@ -36,25 +30,19 @@ export default function AdminTransactionList() {
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
 
-  const [pagination, setPagination] = useState<Pagination>({
-    currentPage: 1,
-    totalPages: 1,
-    totalPayments: 0,
-  });
-
   const [summary, setSummary] = useState<Summary>({
     totalPayments: 0,
     totalPaidAmount: 0,
     pendingPayments: 0,
   });
 
-  const fetchPayments = async (page = 1) => {
+  const fetchPayments = async () => {
     try {
       setLoading(true);
 
       const params = new URLSearchParams({
-        page: String(page),
-        limit: "10",
+        page: "1",
+        limit: "100",
         search,
         status,
       });
@@ -80,12 +68,6 @@ export default function AdminTransactionList() {
         totalPaidAmount: Number(result.summary?.totalPaidAmount || 0),
         pendingPayments: Number(result.summary?.pendingPayments || 0),
       });
-
-      setPagination({
-        currentPage: Number(result.pagination?.currentPage || 1),
-        totalPages: Number(result.pagination?.totalPages || 1),
-        totalPayments: Number(result.pagination?.totalPayments || 0),
-      });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong"
@@ -96,7 +78,7 @@ export default function AdminTransactionList() {
   };
 
   useEffect(() => {
-    fetchPayments(1);
+    fetchPayments();
   }, [search, status]);
 
   const formatMoney = (amount: number) =>
@@ -221,33 +203,9 @@ export default function AdminTransactionList() {
         </table>
       </div>
 
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">
-          Total: {pagination.totalPayments}
-        </p>
-
-        <div className="flex gap-2">
-          <button
-            disabled={pagination.currentPage <= 1 || loading}
-            onClick={() => fetchPayments(pagination.currentPage - 1)}
-            className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40"
-          >
-            Previous
-          </button>
-          <span className="px-2 py-2 text-sm">
-            {pagination.currentPage} / {pagination.totalPages || 1}
-          </span>
-          <button
-            disabled={
-              pagination.currentPage >= pagination.totalPages || loading
-            }
-            onClick={() => fetchPayments(pagination.currentPage + 1)}
-            className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40"
-          >
-            Next
-          </button>
-        </div>
-      </div>
+      <p className="text-sm text-gray-500">
+        Total transactions: {summary.totalPayments}
+      </p>
     </section>
   );
 }
