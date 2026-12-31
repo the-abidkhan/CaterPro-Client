@@ -1,15 +1,16 @@
-
 import AdminSidebar from "@/components/dashboard/admin/AdminSidebar";
 import AdminNavbar from "@/components/dashboard/admin/AdminNavbar";
 import AdminTransactionList from "@/components/dashboard/admin/AdminTransactionList";
 
 export default function AdminTransactionsPage() {
   return (
-    <div className="dashboard-layout">
+    <div className="customer-dashboard">
       <AdminSidebar />
-      <main className="dashboard-main">
+
+      <main className="customer-dashboard-main">
         <AdminNavbar />
-        <div className="dashboard-content">
+
+        <div className="customer-dashboard-content">
           <AdminTransactionList />
         </div>
       </main>

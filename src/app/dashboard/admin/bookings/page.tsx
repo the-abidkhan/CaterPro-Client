@@ -1,15 +1,16 @@
-
 import AdminSidebar from "@/components/dashboard/admin/AdminSidebar";
 import AdminNavbar from "@/components/dashboard/admin/AdminNavbar";
 import AdminBookingList from "@/components/dashboard/admin/AdminBookingList";
 
 export default function AdminBookingsPage() {
   return (
-    <div className="dashboard-layout">
+    <div className="customer-dashboard">
       <AdminSidebar />
-      <main className="dashboard-main">
+
+      <main className="customer-dashboard-main">
         <AdminNavbar />
-        <div className="dashboard-content">
+
+        <div className="customer-dashboard-content">
           <AdminBookingList />
         </div>
       </main>

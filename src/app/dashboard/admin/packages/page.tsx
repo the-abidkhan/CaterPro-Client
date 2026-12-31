@@ -1,9 +1,8 @@
-
 import AdminSidebar from "@/components/dashboard/admin/AdminSidebar";
 import AdminNavbar from "@/components/dashboard/admin/AdminNavbar";
 import AdminPackageList from "@/components/dashboard/admin/AdminPackageList";
 
-const AdminPackagesPage = () => {
+export default function AdminPackagesPage() {
   return (
     <div className="customer-dashboard">
       <AdminSidebar />
@@ -17,6 +16,4 @@ const AdminPackagesPage = () => {
       </main>
     </div>
   );
-};
-
-export default AdminPackagesPage;
+}
