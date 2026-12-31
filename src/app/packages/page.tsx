@@ -126,6 +126,13 @@ const PackagesPage = () => {
     setPage(1);
   };
 
+  const hasActiveFilters =
+    search !== "" ||
+    category !== "" ||
+    minPrice !== "" ||
+    maxPrice !== "" ||
+    sort !== "newest";
+
   return (
     <>
       <Navbar />
@@ -144,131 +151,157 @@ const PackagesPage = () => {
               </div>
             </div>
 
-            <div className="mb-8 grid grid-cols-1 gap-4 rounded-xl border border-[#e8e3d9] bg-white p-5 shadow-sm md:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <label
-                  htmlFor="package-search"
-                  className="mb-2 block text-sm font-medium text-gray-700"
-                >
-                  Search Packages
-                </label>
-                <input
-                  id="package-search"
-                  type="text"
-                  value={search}
-                  onChange={(event) => {
-                    setSearch(event.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Search by package name..."
-                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#173D32]"
-                />
+            {/* PACKAGE FILTER SECTION */}
+            <section className="package-filter-panel">
+              <div className="package-filter-header">
+                <div>
+                  <span className="package-filter-eyebrow">
+                    FIND YOUR PERFECT PACKAGE
+                  </span>
+                  <h3>Explore & Filter Packages</h3>
+                  <p>
+                    Customize your search to find the right catering experience.
+                  </p>
+                </div>
+
+                <div className="package-filter-icon">
+                  <span>☷</span>
+                </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="package-category"
-                  className="mb-2 block text-sm font-medium text-gray-700"
-                >
-                  Category
-                </label>
-                <select
-                  id="package-category"
-                  value={category}
-                  onChange={(event) => {
-                    setCategory(event.target.value);
-                    setPage(1);
-                  }}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-[#173D32]"
-                >
-                  <option value="">All Categories</option>
-                  {categories.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+              <div className="package-filter-grid">
+                <div className="package-filter-field package-search-field">
+                  <label htmlFor="package-search">
+                    Search Packages
+                  </label>
+
+                  <div className="package-filter-input-wrapper">
+                    <span className="package-filter-input-icon">⌕</span>
+                    <input
+                      id="package-search"
+                      type="text"
+                      value={search}
+                      onChange={(event) => {
+                        setSearch(event.target.value);
+                        setPage(1);
+                      }}
+                      placeholder="Search by package name..."
+                    />
+                  </div>
+                </div>
+
+                <div className="package-filter-field">
+                  <label htmlFor="package-category">
+                    Category
+                  </label>
+
+                  <select
+                    id="package-category"
+                    value={category}
+                    onChange={(event) => {
+                      setCategory(event.target.value);
+                      setPage(1);
+                    }}
+                  >
+                    <option value="">All Categories</option>
+                    {categories.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="package-filter-field">
+                  <label htmlFor="package-sort">
+                    Sort Packages
+                  </label>
+
+                  <select
+                    id="package-sort"
+                    value={sort}
+                    onChange={(event) => {
+                      setSort(event.target.value);
+                      setPage(1);
+                    }}
+                  >
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="name">Name: A to Z</option>
+                  </select>
+                </div>
+
+                <div className="package-filter-field">
+                  <label htmlFor="min-price">
+                    Minimum Price (৳)
+                  </label>
+
+                  <input
+                    id="min-price"
+                    type="number"
+                    min="0"
+                    value={minPrice}
+                    onChange={(event) => {
+                      setMinPrice(event.target.value);
+                      setPage(1);
+                    }}
+                    placeholder="Minimum price"
+                  />
+                </div>
+
+                <div className="package-filter-field">
+                  <label htmlFor="max-price">
+                    Maximum Price (৳)
+                  </label>
+
+                  <input
+                    id="max-price"
+                    type="number"
+                    min="0"
+                    value={maxPrice}
+                    onChange={(event) => {
+                      setMaxPrice(event.target.value);
+                      setPage(1);
+                    }}
+                    placeholder="Maximum price"
+                  />
+                </div>
+
+                <div className="package-filter-actions">
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    disabled={!hasActiveFilters}
+                    className="package-filter-clear-button"
+                  >
+                    <span>↺</span>
+                    Clear All Filters
+                  </button>
+                </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="package-sort"
-                  className="mb-2 block text-sm font-medium text-gray-700"
-                >
-                  Sort Packages
-                </label>
-                <select
-                  id="package-sort"
-                  value={sort}
-                  onChange={(event) => {
-                    setSort(event.target.value);
-                    setPage(1);
-                  }}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-[#173D32]"
-                >
-                  <option value="newest">Newest First</option>
-                  <option value="oldest">Oldest First</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="name">Name: A to Z</option>
-                </select>
-              </div>
+              <div className="package-filter-footer">
+                <span>
+                  <span className="package-filter-status-dot" />
+                  Refine your results using the filters above.
+                </span>
 
-              <div>
-                <label
-                  htmlFor="min-price"
-                  className="mb-2 block text-sm font-medium text-gray-700"
-                >
-                  Minimum Price (৳)
-                </label>
-                <input
-                  id="min-price"
-                  type="number"
-                  min="0"
-                  value={minPrice}
-                  onChange={(event) => {
-                    setMinPrice(event.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Minimum price"
-                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#173D32]"
-                />
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="package-filter-reset-link"
+                  >
+                    Reset filters
+                  </button>
+                )}
               </div>
-
-              <div>
-                <label
-                  htmlFor="max-price"
-                  className="mb-2 block text-sm font-medium text-gray-700"
-                >
-                  Maximum Price (৳)
-                </label>
-                <input
-                  id="max-price"
-                  type="number"
-                  min="0"
-                  value={maxPrice}
-                  onChange={(event) => {
-                    setMaxPrice(event.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Maximum price"
-                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#173D32]"
-                />
-              </div>
-
-              <div className="flex items-end">
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="w-full rounded-lg border border-[#173D32] px-4 py-3 font-medium text-[#173D32] hover:bg-[#173D32] hover:text-white"
-                >
-                  Clear All Filters
-                </button>
-              </div>
-            </div>
+            </section>
 
             {priceRangeInvalid && (
-              <p className="mb-5 text-sm text-red-600">
+              <p className="package-price-error">
                 Minimum price cannot be greater than maximum price.
               </p>
             )}
