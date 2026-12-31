@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -103,7 +104,12 @@ const ManagerBookingRequests = () => {
   };
 
   if (!isLoaded) {
-    return <p>Loading booking requests...</p>;
+    return (
+      <div className="manager-bookings-loading">
+        <span className="manager-loading-spinner" />
+        <p>Loading booking requests...</p>
+      </div>
+    );
   }
 
   const pendingCount = bookings.filter(
@@ -170,7 +176,17 @@ const ManagerBookingRequests = () => {
                           handleBookingAction(booking.id, "Confirmed")
                         }
                       >
-                        {updatingId === booking.id ? "Updating..." : "Accept"}
+                        {updatingId === booking.id ? (
+                          <>
+                            <span className="manager-button-spinner" />
+                            Updating...
+                          </>
+                        ) : (
+                          <>
+                            <span aria-hidden="true">✓</span>
+                            Accept
+                          </>
+                        )}
                       </button>
 
                       <button
@@ -181,6 +197,7 @@ const ManagerBookingRequests = () => {
                           handleBookingAction(booking.id, "Rejected")
                         }
                       >
+                        <span aria-hidden="true">×</span>
                         Reject
                       </button>
                     </div>
@@ -195,7 +212,13 @@ const ManagerBookingRequests = () => {
 
             {bookings.length === 0 && (
               <tr>
-                <td colSpan={7}>No booking requests found.</td>
+                <td colSpan={7}>
+                  <div className="manager-bookings-empty">
+                    <span>📋</span>
+                    <strong>No Booking Requests</strong>
+                    <p>New customer requests will appear here.</p>
+                  </div>
+                </td>
               </tr>
             )}
           </tbody>

@@ -151,201 +151,260 @@ const CreatePackageForm = () => {
 
   return (
     <section className="create-package-page">
-      <div className="dashboard-section-heading">
+      <div className="create-package-heading">
         <div>
-          <h2>Create Package</h2>
-          <p>Add a catering package with its own menu.</p>
+          <span className="create-package-eyebrow">PACKAGE MANAGEMENT</span>
+          <h2>Create New Package</h2>
+          <p>
+            Build a catering package with pricing, event details and menu items.
+          </p>
         </div>
       </div>
 
       <form className="create-package-form" onSubmit={handleSubmit}>
-        <div className="package-form-group">
-          <label htmlFor="name">Package Name</label>
-          <input
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            placeholder="Example: Luxury Wedding"
-            required
-          />
-        </div>
-
-        <div className="package-form-group">
-          <label htmlFor="category">Category</label>
-          <select
-            id="category"
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-          >
-            <option value="Wedding">Wedding</option>
-            <option value="Corporate">Corporate</option>
-            <option value="Birthday">Birthday</option>
-            <option value="Private Party">Private Party</option>
-            <option value="Outdoor">Outdoor</option>
-            <option value="Social Event">Social Event</option>
-          </select>
-        </div>
-
-        <div className="package-form-group">
-          <label htmlFor="price">Price Per Person (৳)</label>
-          <input
-            id="price"
-            name="price"
-            type="number"
-            min="1"
-            value={formData.price}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="package-form-group">
-          <label htmlFor="minGuests">Minimum Guests</label>
-          <input
-            id="minGuests"
-            name="minGuests"
-            type="number"
-            min="1"
-            value={formData.minGuests}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="package-form-group package-description-group">
-          <label htmlFor="description">Package Description</label>
-          <textarea
-            id="description"
-            name="description"
-            rows={4}
-            value={formData.description}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="package-form-group package-description-group">
-          <label htmlFor="image">Package Image URL (Optional)</label>
-          <input
-            id="image"
-            name="image"
-            type="url"
-            value={formData.image}
-            onChange={handleChange}
-            placeholder="https://example.com/package.jpg"
-          />
-        </div>
-
-        <div className="package-form-group package-description-group">
-          <label htmlFor="additionalInfo">Additional Information</label>
-          <textarea
-            id="additionalInfo"
-            name="additionalInfo"
-            rows={3}
-            value={formData.additionalInfo}
-            onChange={handleChange}
-            placeholder="Serving details, facilities, terms..."
-          />
-        </div>
-
-        <div className="package-form-group package-description-group">
-          <h3 className="text-lg font-semibold">Package Menu Items</h3>
-          <p className="mb-4 text-sm text-gray-500">
-            Add the food items included in this package.
-          </p>
-
-          {menuItems.map((item, index) => (
-            <div
-              key={item.id}
-              className="mb-5 rounded-lg border border-gray-200 p-4"
-            >
-              <div className="mb-3 flex items-center justify-between">
-                <h4 className="font-semibold">Menu Item {index + 1}</h4>
-
-                <button
-                  type="button"
-                  onClick={() => removeMenuItem(index)}
-                  disabled={menuItems.length === 1}
-                  className="text-sm font-medium text-red-600 disabled:opacity-40"
-                >
-                  Remove
-                </button>
-              </div>
-
-              <div className="mb-3">
-                <label>Item Name</label>
-                <input
-                  value={item.name}
-                  onChange={(e) =>
-                    handleMenuChange(index, "name", e.target.value)
-                  }
-                  placeholder="Example: Chicken Roast"
-                  required
-                />
-              </div>
-
-              <div className="mb-3">
-                <label>Food Category</label>
-                <select
-                  value={item.category}
-                  onChange={(e) =>
-                    handleMenuChange(index, "category", e.target.value)
-                  }
-                >
-                  <option value="Main Course">Main Course</option>
-                  <option value="Starter">Starter</option>
-                  <option value="Dessert">Dessert</option>
-                  <option value="Beverage">Beverage</option>
-                  <option value="Salad">Salad</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-
-              <div className="mb-3">
-                <label>Item Description</label>
-                <textarea
-                  rows={2}
-                  value={item.description}
-                  onChange={(e) =>
-                    handleMenuChange(index, "description", e.target.value)
-                  }
-                  placeholder="Describe this food item..."
-                  required
-                />
-              </div>
-
-              <div>
-                <label>Item Image URL (Optional)</label>
-                <input
-                  type="url"
-                  value={item.image}
-                  onChange={(e) =>
-                    handleMenuChange(index, "image", e.target.value)
-                  }
-                  placeholder="https://example.com/food.jpg"
-                />
-              </div>
+        <div className="create-package-section">
+          <div className="create-package-section-heading">
+            <span className="create-package-section-number">01</span>
+            <div>
+              <h3>Basic Information</h3>
+              <p>Enter the main details of your catering package.</p>
             </div>
-          ))}
+          </div>
+
+          <div className="package-form-grid">
+            <div className="package-form-group">
+              <label htmlFor="name">Package Name *</label>
+              <input
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Example: Luxury Wedding"
+                required
+              />
+            </div>
+
+            <div className="package-form-group">
+              <label htmlFor="category">Event Category *</label>
+              <select
+                id="category"
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+              >
+                <option value="Wedding">Wedding</option>
+                <option value="Corporate">Corporate</option>
+                <option value="Birthday">Birthday</option>
+                <option value="Private Party">Private Party</option>
+                <option value="Outdoor">Outdoor</option>
+                <option value="Social Event">Social Event</option>
+              </select>
+            </div>
+
+            <div className="package-form-group">
+              <label htmlFor="price">Price Per Person (৳) *</label>
+              <input
+                id="price"
+                name="price"
+                type="number"
+                min="1"
+                value={formData.price}
+                onChange={handleChange}
+                placeholder="Example: 1200"
+                required
+              />
+            </div>
+
+            <div className="package-form-group">
+              <label htmlFor="minGuests">Minimum Guests *</label>
+              <input
+                id="minGuests"
+                name="minGuests"
+                type="number"
+                min="1"
+                value={formData.minGuests}
+                onChange={handleChange}
+                placeholder="Example: 50"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="create-package-section">
+          <div className="create-package-section-heading">
+            <span className="create-package-section-number">02</span>
+            <div>
+              <h3>Package Details</h3>
+              <p>Describe your package and provide optional information.</p>
+            </div>
+          </div>
+
+          <div className="package-form-group">
+            <label htmlFor="description">Package Description *</label>
+            <textarea
+              id="description"
+              name="description"
+              rows={4}
+              value={formData.description}
+              onChange={handleChange}
+              placeholder="Describe what makes this package special..."
+              required
+            />
+          </div>
+
+          <div className="package-form-group">
+            <label htmlFor="image">Package Image URL</label>
+            <input
+              id="image"
+              name="image"
+              type="url"
+              value={formData.image}
+              onChange={handleChange}
+              placeholder="https://example.com/package.jpg"
+            />
+            <small>Optional. Provide a publicly accessible image URL.</small>
+          </div>
+
+          <div className="package-form-group">
+            <label htmlFor="additionalInfo">Additional Information</label>
+            <textarea
+              id="additionalInfo"
+              name="additionalInfo"
+              rows={3}
+              value={formData.additionalInfo}
+              onChange={handleChange}
+              placeholder="Serving details, facilities, terms..."
+            />
+          </div>
+        </div>
+
+        <div className="create-package-section">
+          <div className="create-package-section-heading">
+            <span className="create-package-section-number">03</span>
+            <div>
+              <h3>Package Menu</h3>
+              <p>
+                Add the food items included in this catering package.
+              </p>
+            </div>
+          </div>
+
+          <div className="create-package-menu-list">
+            {menuItems.map((item, index) => (
+              <div key={item.id} className="create-package-menu-card">
+                <div className="create-package-menu-heading">
+                  <div>
+                    <span>MENU ITEM {String(index + 1).padStart(2, "0")}</span>
+                    <h4>{item.name || "New Menu Item"}</h4>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => removeMenuItem(index)}
+                    disabled={menuItems.length === 1 || loading}
+                    className="create-package-remove-button"
+                  >
+                    Remove
+                  </button>
+                </div>
+
+                <div className="package-form-grid">
+                  <div className="package-form-group">
+                    <label htmlFor={`menu-name-${item.id}`}>
+                      Item Name *
+                    </label>
+                    <input
+                      id={`menu-name-${item.id}`}
+                      value={item.name}
+                      onChange={(e) =>
+                        handleMenuChange(index, "name", e.target.value)
+                      }
+                      placeholder="Example: Chicken Roast"
+                      required
+                    />
+                  </div>
+
+                  <div className="package-form-group">
+                    <label htmlFor={`menu-category-${item.id}`}>
+                      Food Category *
+                    </label>
+                    <select
+                      id={`menu-category-${item.id}`}
+                      value={item.category}
+                      onChange={(e) =>
+                        handleMenuChange(index, "category", e.target.value)
+                      }
+                    >
+                      <option value="Main Course">Main Course</option>
+                      <option value="Starter">Starter</option>
+                      <option value="Dessert">Dessert</option>
+                      <option value="Beverage">Beverage</option>
+                      <option value="Salad">Salad</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div className="package-form-group package-form-full">
+                    <label htmlFor={`menu-description-${item.id}`}>
+                      Item Description *
+                    </label>
+                    <textarea
+                      id={`menu-description-${item.id}`}
+                      rows={2}
+                      value={item.description}
+                      onChange={(e) =>
+                        handleMenuChange(index, "description", e.target.value)
+                      }
+                      placeholder="Describe this food item..."
+                      required
+                    />
+                  </div>
+
+                  <div className="package-form-group package-form-full">
+                    <label htmlFor={`menu-image-${item.id}`}>
+                      Item Image URL
+                    </label>
+                    <input
+                      id={`menu-image-${item.id}`}
+                      type="url"
+                      value={item.image}
+                      onChange={(e) =>
+                        handleMenuChange(index, "image", e.target.value)
+                      }
+                      placeholder="https://example.com/food.jpg"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
 
           <button
             type="button"
             onClick={addMenuItem}
-            className="manager-add-button"
+            className="create-package-add-menu-button"
+            disabled={loading}
           >
-            + Add Menu Item
+            <span>+</span>
+            Add Another Menu Item
           </button>
         </div>
 
-        <button
-          type="submit"
-          className="manager-add-button"
-          disabled={loading}
-        >
-          {loading ? "Creating..." : "Create Package"}
-        </button>
+        <div className="create-package-submit-area">
+          <p>
+            Make sure all required information is correct before publishing.
+          </p>
+
+          <button
+            type="submit"
+            className="create-package-submit-button"
+            disabled={loading}
+          >
+            {loading ? "Creating Package..." : "Create Package"}
+            {!loading && <span>→</span>}
+          </button>
+        </div>
       </form>
     </section>
   );
